@@ -72,13 +72,21 @@
   :focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; border-radius: 6px; }
   .r { font-family: var(--round); font-variant-numeric: tabular-nums; }
 
-  .wrap { max-width: 560px; margin: 0 auto; padding: calc(10px + env(safe-area-inset-top)) 16px 24px; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top)) 16px 24px; }
   .bar-top { display: flex; justify-content: space-between; align-items: center; min-height: 34px; }
   .when { color: var(--label-2); font-size: 15px; font-weight: 600; }
   .refresh { display: inline-flex; align-items: center; gap: 6px; color: var(--label-2); font-size: 13px; min-height: 34px; }
   .refresh .ic { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--label); }
   .refresh svg { width: 16px; height: 16px; }
   .refresh.busy svg { animation: spin 0.9s linear infinite; }
+  /* Pull down at the top to refresh: a glass dot with the refresh arrow, which turns as you pull and spins while loading. */
+  #ptr { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 10px); width: 38px; height: 38px; margin-left: -19px; border-radius: 50%;
+    display: grid; place-items: center; z-index: 6; pointer-events: none; opacity: 0; transform: translateY(-30px); color: var(--label-2);
+    transition: opacity 250ms ease, transform 300ms cubic-bezier(.3, .7, .4, 1), color 150ms ease; }
+  #ptr.drag { transition: color 150ms ease; }
+  #ptr.ready, #ptr.spin { color: var(--label); }
+  #ptr svg { width: 18px; height: 18px; position: relative; z-index: 2; }
+  #ptr.spin svg { animation: spin 0.9s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   h1 { font: 700 34px/1.1 var(--text); letter-spacing: 0.01em; margin: 2px 0 14px; }
   #warn { color: var(--label-2); font-size: 13px; margin: -6px 0 12px; }
@@ -260,6 +268,7 @@
 </head>
 <body>
 <div class="backdrop" aria-hidden="true"></div>
+<div id="ptr" class="glass" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></div>
 <div class="wrap">
   <div class="bar-top">
     <span class="when" id="when"></span>
@@ -694,7 +703,7 @@
     if (loading) return;
     var me = loading = { ctl: window.AbortController ? new AbortController() : null, t0: Date.now(), dropped: false };
     btn.classList.add('busy'); document.getElementById('updated').textContent = 'Updating';
-    function done() { if (loading === me) loading = null; btn.classList.remove('busy'); }
+    function done() { if (loading === me) loading = null; btn.classList.remove('busy'); ptrHide(); }
     function secs() { return Math.round((Date.now() - me.t0) / 1000); }
     getJSON(API + '?action=app&token=' + encodeURIComponent(token) + '&_=' + Date.now(), me).then(function (res) {
       done();
@@ -754,6 +763,38 @@
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1')) { try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {} }
   }
   document.getElementById('refresh').addEventListener('click', function () { load(); });
+
+  // Pull to refresh: starting at the very top, pull down past PULL pixels and let go.
+  var ptr = document.getElementById('ptr'), py0 = null, pdy = 0, PULL = 80;
+  function ptrSet(dy) {
+    var p = Math.min(1, dy / PULL);
+    ptr.style.opacity = String(p);
+    ptr.style.transform = 'translateY(' + (Math.min(dy, PULL * 1.5) * 0.5 - 30) + 'px) rotate(' + Math.round(p * 300) + 'deg)';
+    ptr.classList.toggle('ready', p >= 1);
+  }
+  function ptrHide() { ptr.classList.remove('spin', 'ready', 'drag'); ptr.style.opacity = ''; ptr.style.transform = ''; }
+  window.addEventListener('touchstart', function (e) {
+    py0 = null;
+    if (!D || window.scrollY > 0 || e.touches.length !== 1 || ptr.classList.contains('spin') || (e.target.closest && e.target.closest('nav.tabs'))) return;
+    py0 = e.touches[0].clientY; pdy = 0;
+  }, { passive: true });
+  window.addEventListener('touchmove', function (e) {
+    if (py0 == null) return;
+    pdy = e.touches[0].clientY - py0;
+    if (pdy <= 0) { py0 = null; ptrHide(); return; }   // scrolling down the page, not pulling
+    ptr.classList.add('drag'); ptrSet(pdy);
+  }, { passive: true });
+  function ptrEnd() {
+    if (py0 == null) return;
+    py0 = null; ptr.classList.remove('drag');
+    if (pdy < PULL) { ptrHide(); return; }
+    ptr.classList.add('spin'); ptr.classList.remove('ready');
+    ptr.style.opacity = '1'; ptr.style.transform = 'translateY(10px)';
+    load();
+    if (!loading) setTimeout(ptrHide, 600);   // nothing to wait for (preview, or no token)
+  }
+  window.addEventListener('touchend', ptrEnd, { passive: true });
+  window.addEventListener('touchcancel', ptrEnd, { passive: true });
   view.addEventListener('click', function (e) {
     if (e.target.id === 'retry') { load(); return; }
     if (e.target.id === 'change-token') { try { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(CACHE); } catch (x) {} token = ''; askToken(false); }
