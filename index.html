@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1A1E22">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dash Ledger">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Dash Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Night road: asphalt surfaces, one green guide sign, lane-line yellow only for "on shift now". */
+  :root {
+    color-scheme: dark;
+    --asphalt: #1A1E22;
+    --surface: #22282D;
+    --line: rgba(255, 255, 255, 0.08);
+    --line-2: rgba(255, 255, 255, 0.16);
+    --ink: #ECEEEA;
+    --ink-2: #9AA3A9;
+    --sign: #0E6B4E;
+    --sign-ink: #F5F7F2;
+    --lane: #F2C230;
+    --bar: #2FAE76;            /* single series: net pay (validated vs --surface) */
+    --off: #338ced;            /* coach off */
+    --on: #e76624;             /* coach on (pair validated vs --surface) */
+    --good: #53c556;
+    --bad: #eb6263;
+    --heat-1: #2c6650; --heat-2: #2f7d5c; --heat-3: #35a06f; --heat-4: #52c487; --heat-5: #93e0b4;
+    --cond: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+    --body: "Barlow", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--asphalt); color: var(--ink);
+    font: 16px/1.45 var(--body);
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--lane); outline-offset: 2px; border-radius: 4px; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  .wrap { max-width: 560px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top)) 16px 24px; }
+  .top { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
+  .brand { font: 700 22px/1 var(--cond); letter-spacing: 0.01em; }
+  .refresh { color: var(--ink-2); font-size: 14px; display: inline-flex; gap: 6px; align-items: center; min-height: 36px; }
+  .refresh svg { width: 16px; height: 16px; }
+  .refresh.busy svg { animation: spin 0.9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  section { margin-top: 28px; }
+  h2 { font: 600 20px/1.2 var(--cond); margin: 0 0 10px; letter-spacing: 0.01em; }
+  .sub { color: var(--ink-2); font-size: 14px; margin: -6px 0 12px; }
+  .panel { background: var(--surface); border-radius: 10px; padding: 14px; }
+
+  /* The guide sign */
+  .sign {
+    background: var(--sign); color: var(--sign-ink); border-radius: 14px; padding: 5px;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.06) inset;
+  }
+  .sign-face { border: 2px solid var(--sign-ink); border-radius: 10px; padding: 14px 16px 16px; }
+  .sign-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .sign-day { font: 600 19px/1.1 var(--cond); }
+  .coach-tag { font: 600 15px/1 var(--cond); border: 1.5px solid var(--sign-ink); border-radius: 6px; padding: 4px 8px 3px; white-space: nowrap; }
+  .coach-tag.off { opacity: 0.8; border-style: dashed; }
+  .sign-big { font: 700 76px/0.95 var(--cond); margin: 14px 0 2px; letter-spacing: -0.01em; }
+  .sign-big small { font-size: 30px; font-weight: 600; margin-left: 4px; }
+  .sign-note { font-size: 14px; opacity: 0.85; }
+  .sign-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 16px; border-top: 1.5px solid rgba(245,247,242,0.45); padding-top: 12px; }
+  .sign-stats b { display: block; font: 600 26px/1.05 var(--cond); }
+  .sign-stats span { font-size: 13px; opacity: 0.85; }
+  .sign-empty { font: 600 34px/1.05 var(--cond); margin: 16px 0 4px; }
+  .exit {
+    background: var(--lane); color: #1A1E22; border-radius: 0 0 9px 9px; margin: 5px -5px -5px;
+    padding: 10px 16px 11px; font-weight: 600; display: flex; gap: 10px; align-items: center;
+  }
+  .exit .dot { width: 9px; height: 9px; border-radius: 50%; background: #1A1E22; flex: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .sign.enter { animation: signIn 0.5s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes signIn { from { transform: translateY(-14px); opacity: 0; } }
+  }
+
+  /* Week compare */
+  .weeks { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border-radius: 10px; overflow: hidden; }
+  .weeks > div { background: var(--surface); padding: 12px 14px; }
+  .weeks .lbl { color: var(--ink-2); font-size: 14px; }
+  .weeks .v { font: 600 30px/1.1 var(--cond); margin-top: 2px; }
+  .weeks .w { font-size: 14px; color: var(--ink-2); }
+  .delta { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; font-size: 15px; margin-top: 10px; }
+  .delta svg { width: 14px; height: 14px; }
+  .delta.up { color: var(--good); } .delta.down { color: var(--bad); } .delta.flat { color: var(--ink-2); }
+
+  /* Bar chart */
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .chart .grid { stroke: rgba(255,255,255,0.07); }
+  .chart .base { stroke: rgba(255,255,255,0.22); }
+  .chart .tick { fill: var(--ink-2); font: 500 11px var(--body); }
+  .chart .bar { fill: var(--bar); }
+  .chart .col.sel .bar { fill: #5fd39f; }
+  .chart .col.sel .tick { fill: var(--ink); font-weight: 600; }
+  .chart .hit { fill: transparent; }
+  .readout { min-height: 44px; margin-bottom: 8px; font-size: 15px; }
+  .readout b { font: 600 19px var(--cond); }
+
+  /* Lists */
+  .rows { list-style: none; margin: 0; padding: 0; }
+  .rows li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .rows li:first-child { border-top: 0; }
+  .rows .l { min-width: 0; }
+  .rows .t { font-weight: 600; }
+  .rows .m { color: var(--ink-2); font-size: 14px; }
+  .rows .r { text-align: right; flex: none; }
+  .rows .big { font: 600 22px/1.1 var(--cond); }
+  .now-tag { display: inline-block; background: var(--lane); color: #1A1E22; font: 700 13px/1 var(--cond); padding: 3px 6px 2px; border-radius: 4px; margin-left: 6px; vertical-align: 2px; }
+  .cdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
+  .cdot.on { background: var(--on); } .cdot.off { background: var(--off); }
+  dl.facts { display: grid; grid-template-columns: 1fr auto; margin: 0; }
+  dl.facts dt, dl.facts dd { padding: 9px 0; border-top: 1px solid var(--line); margin: 0; }
+  dl.facts dt { color: var(--ink-2); }
+  dl.facts dd { text-align: right; font-weight: 600; }
+  dl.facts dt:first-of-type, dl.facts dt:first-of-type + dd { border-top: 0; }
+
+  .notice { display: flex; gap: 10px; align-items: flex-start; border: 1px solid rgba(242,194,48,0.45); border-radius: 10px; padding: 12px 14px; }
+  .notice svg { width: 18px; height: 18px; flex: none; margin-top: 2px; color: var(--lane); }
+  .notice details summary { cursor: pointer; font-weight: 600; }
+  .notice ul { margin: 8px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 14px; }
+
+  /* Segmented filter */
+  .seg { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .seg button { border: 1px solid var(--line-2); border-radius: 999px; padding: 7px 13px; font-size: 14px; min-height: 36px; color: var(--ink-2); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--asphalt); border-color: var(--ink); font-weight: 600; }
+
+  /* Heat grid */
+  .heat { display: grid; grid-template-columns: 92px 1fr 1fr; gap: 4px; }
+  .heat .hd { color: var(--ink-2); font-size: 13px; padding: 0 2px 2px; }
+  .heat .slot { font-size: 14px; padding: 6px 0; display: flex; flex-direction: column; justify-content: center; }
+  .heat .slot small { color: var(--ink-2); font-size: 12px; }
+  .cell { border-radius: 6px; padding: 8px 10px; min-height: 52px; text-align: left; display: flex; flex-direction: column; justify-content: center; color: #F5F7F2; }
+  .cell b { font: 600 20px/1.05 var(--cond); }
+  .cell span { font-size: 12px; opacity: 0.85; }
+  .cell.dark-ink { color: #10231B; }
+  .cell.thin { outline: 1.5px dashed rgba(255,255,255,0.55); outline-offset: -3px; }
+  .cell.none { background: transparent; border: 1px solid var(--line); color: var(--ink-2); }
+  .cell.sel { box-shadow: 0 0 0 2px var(--ink); }
+  .legend { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--ink-2); flex-wrap: wrap; }
+  .ramp { display: flex; gap: 2px; }
+  .ramp i { width: 18px; height: 10px; border-radius: 2px; display: block; }
+  .dash-sw { width: 18px; height: 12px; border: 1.5px dashed var(--ink-2); border-radius: 3px; display: inline-block; vertical-align: -2px; }
+
+  table.cmp { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.cmp th, table.cmp td { padding: 9px 0; border-top: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; }
+  table.cmp th:first-child, table.cmp td:first-child { text-align: left; color: var(--ink-2); font-weight: 400; padding-right: 8px; }
+  table.cmp thead th { border-top: 0; font: 600 17px var(--cond); color: var(--ink); }
+  table.cmp tr.key td { font-weight: 600; color: var(--ink); }
+  table.cmp tr.key td:first-child { color: var(--ink); }
+
+  .kbar { display: grid; grid-template-columns: 1fr 64px; align-items: center; gap: 8px; }
+  .ktrack { position: relative; height: 10px; }
+  .ktrack .mid { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: rgba(255,255,255,0.3); }
+  .ktrack .k { position: absolute; top: 0; height: 10px; border-radius: 4px; }
+  .ktrack .k.slow { background: var(--bad); } .ktrack .k.quick { background: var(--off); }
+
+  /* Experiment */
+  .verdict { font: 700 40px/1.02 var(--cond); margin: 0 0 8px; }
+  .hbar { margin: 14px 0; }
+  .hbar .lab { display: flex; justify-content: space-between; font-size: 15px; margin-bottom: 6px; }
+  .hbar .lab b { font: 600 20px var(--cond); }
+  .hbar .track { height: 14px; background: rgba(255,255,255,0.05); border-radius: 4px; }
+  .hbar .fill { height: 14px; border-radius: 4px; }
+  .range { position: relative; height: 46px; margin: 8px 6px 4px; }
+  .range .axis { position: absolute; left: 0; right: 0; top: 20px; height: 1px; background: rgba(255,255,255,0.22); }
+  .range .span { position: absolute; top: 14px; height: 13px; border-radius: 4px; background: rgba(231,102,36,0.35); border: 1.5px solid var(--on); }
+  .range .pt { position: absolute; top: 11px; width: 3px; height: 19px; margin-left: -1.5px; background: var(--ink); border-radius: 2px; }
+  .range .zero { position: absolute; top: 6px; height: 29px; width: 1px; background: var(--ink-2); }
+  .range .zl { position: absolute; top: 33px; font-size: 12px; color: var(--ink-2); transform: translateX(-50%); }
+  .fine { color: var(--ink-2); font-size: 14px; }
+  .fine p { margin: 0 0 8px; }
+
+  /* Tabs */
+  nav.tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+    background: rgba(26,30,34,0.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom);
+  }
+  nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
+  nav.tabs button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 0 8px; font-size: 12px; color: var(--ink-2); min-height: 56px; }
+  nav.tabs svg { width: 23px; height: 23px; }
+  nav.tabs button[aria-selected="true"] { color: var(--ink); }
+  nav.tabs button[aria-selected="true"] svg { color: var(--lane); }
+
+  .msg { padding: 40px 8px; text-align: center; color: var(--ink-2); }
+  .msg h2 { color: var(--ink); }
+  .skel { background: var(--surface); border-radius: 14px; height: 250px; }
+  .skel.s2 { height: 120px; margin-top: 28px; border-radius: 10px; }
+  .tok { padding: 28px 4px; }
+  .tok label { display: block; font-weight: 600; margin-bottom: 8px; }
+  .tok input { width: 100%; font: 16px var(--body); color: var(--ink); background: var(--surface); border: 1px solid var(--line-2); border-radius: 8px; padding: 12px; }
+  .tok .go { margin-top: 12px; width: 100%; background: var(--sign); color: var(--sign-ink); border-radius: 8px; padding: 13px; font-weight: 600; }
+  .linkish { color: var(--ink-2); font-size: 14px; text-decoration: underline; min-height: 36px; margin-top: 18px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">Dash Ledger</div>
+    <button class="refresh" id="refresh" type="button" aria-label="Refresh">
+      <span id="updated">Loading</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+    </button>
+  </header>
+  <main id="view"><div class="skel"></div><div class="skel s2"></div></main>
+</div>
+
+<nav class="tabs" aria-label="Sections">
+  <div class="in" role="tablist">
+    <button type="button" role="tab" data-tab="today" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="11" rx="2"/><path d="M8 16v4M16 16v4"/><path d="M7 10.5h6M15.5 8.5l2 2-2 2"/></svg>Today</button>
+    <button type="button" role="tab" data-tab="shifts" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>Shifts</button>
+    <button type="button" role="tab" data-tab="times" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>Best times</button>
+    <button type="button" role="tab" data-tab="proof" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M5 20h14"/><path d="M4 8h16"/><path d="M4 8l-2.5 6a3 3 0 0 0 5 0L4 8zM20 8l-2.5 6a3 3 0 0 0 5 0L20 8z"/></svg>Experiment</button>
+  </div>
+</nav>
+
+<!--PREVIEW-->
+<script>
+(function () {
+  var D = null, tab = 'today', zoneSel = '', daySel = null, cellSel = null, firstPaint = true, token = '';
+  var view = document.getElementById('view');
+  var CACHE = 'dashledger-app-v1', TOKEN_KEY = 'dashledger-token';
+  var API = 'https://script.google.com/macros/s/AKfycbwUYbfuqsGnx32SMckKSzPw0u6Hb2liIuN54RnPoFOWcxioCg4YlqqEJQZLiHwFe0dz/exec';
+
+  /* ---------- formatting ---------- */
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function m0(x) { return (x < 0 ? '−$' : '$') + Math.round(Math.abs(x)).toLocaleString('en-US'); }
+  function m2(x) { return (x < 0 ? '−$' : '$') + Math.abs(x).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function rate(x) { return m2(x) + '/hr'; }
+  function hm(h) {
+    var t = Math.round(h * 60), H = Math.floor(t / 60), M = t % 60;
+    return H ? H + ' h ' + (M < 10 ? '0' : '') + M + ' m' : M + ' min';
+  }
+  function dayDate(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function dayName(s, long) { return dayDate(s).toLocaleDateString('en-US', long ? { weekday: 'long', month: 'short', day: 'numeric' } : { weekday: 'short', month: 'short', day: 'numeric' }); }
+  function clock(ms) { return new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); }
+  function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+  function dlv(n) { return n + (n === 1 ? ' delivery' : ' deliveries'); }
+  var ICON = {
+    up: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 3l5 6H3z"/></svg>',
+    down: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 13L3 7h10z"/></svg>',
+    flat: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="7" width="10" height="2" rx="1"/></svg>',
+    warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5" stroke-linecap="round"/></svg>'
+  };
+
+  /* ---------- Today ---------- */
+  function todayView() {
+    var t = D.days[D.days.length - 1], live = D.live, h = '';
+    var coach = '<span class="coach-tag' + (D.coach.on ? '' : ' off') + '">Coach ' + (D.coach.on ? 'on' : 'off') + '</span>';
+    h += '<div class="sign' + (firstPaint ? ' enter' : '') + '"><div class="sign-face">';
+    h += '<div class="sign-row"><div class="sign-day">Today, ' + esc(dayName(D.today)) + '</div>' + coach + '</div>';
+    if (t.hours > 0) {
+      h += '<div class="sign-big">' + m0(t.rate) + '<small>an hour</small></div>';
+      h += '<div class="sign-note">Net, after gas and wear</div>';
+      h += '<div class="sign-stats"><div><b>' + m0(t.net) + '</b><span>net pay</span></div><div><b>' + hm(t.hours) + '</b><span>online</span></div><div><b>' + t.deliveries + '</b><span>' + (t.deliveries === 1 ? 'delivery' : 'deliveries') + '</span></div></div>';
+    } else {
+      h += '<div class="sign-empty">No shift yet today</div>';
+      h += '<div class="sign-note">' + (D.coach.coinFlip ? "Today's coin flip has the coach " + (D.coach.on ? 'on.' : 'off.') : 'The coach is ' + (D.coach.on ? 'on.' : 'off.')) + '</div>';
+    }
+    h += '</div>';
+    if (live) {
+      h += '<div class="exit"><span class="dot"></span><span>' + (live.onBreak ? 'On break' : 'On shift') + (live.zone ? ' in ' + esc(live.zone) : '') +
+        ' since ' + clock(live.start) + '. ' + m0(live.net) + ' so far, ' + m0(live.rate) + ' an hour.</span></div>';
+    }
+    h += '</div>';
+
+    if (D.checks.count) {
+      h += '<section><div class="notice">' + ICON.warn + '<details><summary>' + plural(D.checks.count, 'row') + ' in the sheet ' + (D.checks.count === 1 ? 'needs' : 'need') + ' a look</summary><ul>' +
+        D.checks.first.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') +
+        (D.checks.count > D.checks.first.length ? '<li>The Dashboard tab lists the rest.</li>' : '') + '</ul></details></div></section>';
+    }
+
+    var a = D.thisWeek, b = D.lastWeek, d = a.rate - b.rate;
+    var dir = !a.hours || !b.hours || Math.abs(d) < 0.5 ? 'flat' : d > 0 ? 'up' : 'down';
+    h += '<section><h2>This week</h2><div class="weeks">' +
+      '<div><div class="lbl">Last 7 days</div><div class="v">' + m0(a.net) + '</div><div class="w">' + hm(a.hours) + ', ' + rate(a.rate) + '</div></div>' +
+      '<div><div class="lbl">The 7 days before</div><div class="v">' + m0(b.net) + '</div><div class="w">' + hm(b.hours) + ', ' + rate(b.rate) + '</div></div></div>';
+    if (a.hours && b.hours) {
+      h += '<div class="delta ' + dir + '">' + ICON[dir] + (dir === 'flat' ? 'About the same per hour as the week before' :
+        (d > 0 ? 'Up ' : 'Down ') + m2(Math.abs(d)) + ' an hour from the week before') + '</div>';
+    }
+    h += '</section>';
+
+    h += '<section><h2>Net pay, last 14 days</h2><div class="panel chart"><div class="readout" id="readout"></div>' + barChart() + '</div></section>';
+
+    var A = D.all;
+    h += '<section><h2>All time</h2><div class="panel"><dl class="facts">' +
+      '<dt>Net per online hour</dt><dd class="num">' + rate(A.rate) + '</dd>' +
+      '<dt>Net pay</dt><dd class="num">' + m2(A.net) + '</dd>' +
+      '<dt>Gross pay</dt><dd class="num">' + m2(A.gross) + '</dd>' +
+      '<dt>Gas and wear</dt><dd class="num">' + m2(A.cost) + '</dd>' +
+      '<dt>Online</dt><dd class="num">' + hm(A.hours) + '</dd>' +
+      '<dt>Deliveries</dt><dd class="num">' + A.deliveries + '</dd>' +
+      '<dt>Offers taken</dt><dd class="num">' + (A.acceptPct == null ? 'None yet' : A.acceptPct + '% of ' + A.offers) + '</dd>' +
+      '</dl></div></section>';
+    h += '<button type="button" class="linkish" id="change-token">Use a different token</button>';
+    return h;
+  }
+
+  function barChart() {
+    var days = D.days, W = 340, H = 150, top = 8, bottom = 22, left = 32;
+    var max = Math.max.apply(null, days.map(function (x) { return x.net; }).concat([10]));
+    var step = max > 150 ? 50 : max > 60 ? 25 : 10, yMax = Math.ceil(max / step) * step;
+    var y = function (v) { return top + (H - top - bottom) * (1 - Math.max(0, v) / yMax); };
+    var cw = (W - left) / days.length, bw = Math.min(16, cw - 6);
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Net pay for each of the last 14 days">';
+    for (var g = 0; g <= yMax; g += step) {
+      s += '<line class="' + (g ? 'grid' : 'base') + '" x1="' + left + '" x2="' + W + '" y1="' + y(g) + '" y2="' + y(g) + '"/>';
+      s += '<text class="tick" x="' + (left - 6) + '" y="' + (y(g) + 4) + '" text-anchor="end">$' + g + '</text>';
+    }
+    if (daySel == null) daySel = days.length - 1;
+    days.forEach(function (x, i) {
+      var cx = left + cw * i + cw / 2, y0 = y(0), y1 = y(x.net), hgt = y0 - y1;
+      s += '<g class="col' + (i === daySel ? ' sel' : '') + '" data-i="' + i + '" tabindex="0" role="button" aria-label="' + esc(dayName(x.day)) + ': ' + m0(x.net) + ' net">';
+      s += '<rect class="hit" x="' + (left + cw * i) + '" y="0" width="' + cw + '" height="' + H + '"/>';
+      if (hgt > 0.5) {
+        var r = Math.min(4, hgt, bw / 2);   // rounded top, square at the baseline
+        s += '<path class="bar" d="M' + (cx - bw / 2) + ' ' + y0 + 'V' + (y1 + r) + 'Q' + (cx - bw / 2) + ' ' + y1 + ' ' + (cx - bw / 2 + r) + ' ' + y1 +
+          'H' + (cx + bw / 2 - r) + 'Q' + (cx + bw / 2) + ' ' + y1 + ' ' + (cx + bw / 2) + ' ' + (y1 + r) + 'V' + y0 + 'Z"/>';
+      }
+      s += '<text class="tick" x="' + cx + '" y="' + (H - 6) + '" text-anchor="middle">' + 'SMTWTFS'.charAt(dayDate(x.day).getDay()) + '</text>';
+      s += '</g>';
+    });
+    return s + '</svg>';
+  }
+  function readout() {
+    var el = document.getElementById('readout');
+    if (!el) return;
+    var x = D.days[daySel];
+    el.innerHTML = '<b>' + esc(dayName(x.day, true)) + '</b><br>' + (x.hours > 0 ?
+      m0(x.net) + ' net in ' + hm(x.hours) + ', ' + rate(x.rate) + ', ' + dlv(x.deliveries) +
+      (x.coach ? ', coach ' + (x.coach === 'both' ? 'on and off' : x.coach) : '') : 'No shifts');
+  }
+
+  /* ---------- Shifts ---------- */
+  function shiftsView() {
+    var h = '<h2>Shifts</h2><p class="sub">Newest first. Net is pay minus gas and wear on the miles you drove.</p><div class="panel"><ul class="rows">';
+    var L = D.live;
+    if (L) {
+      h += '<li><div class="l"><div class="t">' + esc(dayName(L.day)) + '<span class="now-tag">' + (L.onBreak ? 'On break' : 'Now') + '</span></div>' +
+        '<div class="m">Since ' + clock(L.start) + (L.zone ? ' in ' + esc(L.zone) : '') + '</div>' +
+        '<div class="m">' + hm(L.hours) + ', ' + dlv(L.deliveries) + '</div></div>' +
+        '<div class="r"><div class="big num">' + m2(L.net) + '</div><div class="m num">' + rate(L.rate) + '</div></div></li>';
+    }
+    if (!D.shifts.length && !L) return h + '<li><div class="m">No finished shifts yet. Start one with your Shift shortcut.</div></li></ul></div>';
+    D.shifts.forEach(function (s) {
+      h += '<li><div class="l"><div class="t">' + esc(dayName(s.day)) + '</div>' +
+        '<div class="m">' + clock(s.start) + ' to ' + clock(s.end) + (s.zones.length ? ' in ' + esc(s.zones.join(', then ')) : '') + '</div>' +
+        '<div class="m"><span class="cdot ' + (s.coachOn ? 'on' : 'off') + '"></span>Coach ' + (s.coachOn ? 'on' : 'off') + ', ' + hm(s.hours) + ', ' +
+        dlv(s.deliveries) + (s.miles ? ', ' + s.miles + ' mi' : '') + '</div></div>' +
+        '<div class="r"><div class="big num">' + m2(s.net) + '</div><div class="m num">' + rate(s.rate) + '</div></div></li>';
+    });
+    return h + '</ul></div>';
+  }
+
+  /* ---------- Best times ---------- */
+  var SLOTS = [['Breakfast', '6 to 10:30 am'], ['Lunch', '10:30 am to 2'], ['Afternoon', '2 to 5 pm'], ['Dinner', '5 to 9 pm'], ['Late night', '9 pm to 2 am'], ['Overnight', '2 to 6 am']];
+  function timesView() {
+    var zones = D.zones, h = '<h2>When pays best</h2><p class="sub">Net per online hour in each time slot. This is the bar the coach measures offers against.</p>';
+    if (zones.length > 1) {
+      h += '<div class="seg" role="group" aria-label="Zone"><button type="button" data-zone="" aria-pressed="' + (zoneSel === '') + '">All zones</button>' +
+        zones.map(function (z) { return '<button type="button" data-zone="' + esc(z.name) + '" aria-pressed="' + (zoneSel === z.name) + '">' + esc(z.name) + '</button>'; }).join('') + '</div>';
+    }
+    var zone = zones.filter(function (z) { return z.name === zoneSel; })[0];
+    var slots = zone ? zone.slots : D.slots, by = {};
+    slots.forEach(function (x) { by[x.name] = x; });
+    var shown = slots.filter(function (x) { return x.hours >= 1; }).map(function (x) { return x.rate; });
+    var lo = Math.min.apply(null, shown), hi = Math.max.apply(null, shown);
+    function bin(v) { return hi - lo < 0.01 ? 3 : 1 + Math.min(4, Math.floor(5 * (v - lo) / (hi - lo))); }
+    var anyThin = false;
+    h += '<div class="panel"><div class="heat"><div></div><div class="hd">Mon to Thu</div><div class="hd">Fri to Sun</div>';
+    SLOTS.forEach(function (sl) {
+      h += '<div class="slot">' + sl[0] + '<small>' + sl[1] + '</small></div>';
+      ['Weekday', 'Weekend'].forEach(function (w) {
+        var k = w + ' ' + sl[0].toLowerCase(), x = by[k], sel = cellSel === k ? ' sel' : '';
+        if (!x || x.hours < 1) {
+          h += '<button type="button" class="cell none' + sel + '" data-cell="' + k + '"><span>' + (x ? hm(x.hours) + ', too little' : 'No time yet') + '</span></button>';
+          return;
+        }
+        var n = bin(x.rate), thin = x.hours < D.minSlotHours;
+        anyThin = anyThin || thin;
+        h += '<button type="button" class="cell' + (n >= 4 ? ' dark-ink' : '') + (thin ? ' thin' : '') + sel + '" data-cell="' + k + '" style="background:var(--heat-' + n + ')" aria-label="' + esc(w + ' ' + sl[0]) + ': ' + rate(x.rate) + ' over ' + hm(x.hours) + '">' +
+          '<b class="num">' + m2(x.rate) + '</b><span>' + hm(x.hours) + '</span></button>';
+      });
+    });
+    h += '</div><div class="legend"><span class="num">' + (shown.length ? m0(lo) : '') + '</span><span class="ramp"><i style="background:var(--heat-1)"></i><i style="background:var(--heat-2)"></i><i style="background:var(--heat-3)"></i><i style="background:var(--heat-4)"></i><i style="background:var(--heat-5)"></i></span><span class="num">' + (shown.length ? m0(hi) + ' an hour' : '') + '</span></div>';
+    if (anyThin) h += '<div class="legend"><span class="dash-sw"></span>Under ' + D.minSlotHours + ' hours: the coach still uses your starting target there.</div>';
+    if (cellSel && by[cellSel]) {
+      var c = by[cellSel];
+      h += '<p class="fine" style="margin:12px 0 0">' + esc(cellSel) + ': ' + dlv(c.deliveries) + ' in ' + hm(c.hours) + ' online, ' + rate(c.rate) + ' net.</p>';
+    }
+    h += '</div>';
+
+    if (zones.length) {
+      h += '<section><h2>Zones side by side</h2>';
+      var anyDrive = zones.some(function (z) { return z.drive; });
+      if (anyDrive) h += '<p class="sub">"With the drive" counts the trip from home and back on a 4-hour shift.</p>';
+      h += '<div class="panel"><table class="cmp"><thead><tr><th></th>' + zones.map(function (z) { return '<th>' + esc(z.name) + '</th>'; }).join('') + '</tr></thead><tbody>';
+      function row(label, f, key) { h += '<tr' + (key ? ' class="key"' : '') + '><td>' + label + '</td>' + zones.map(function (z) { var v = f(z); return '<td>' + (v == null ? '–' : v) + '</td>'; }).join('') + '</tr>'; }
+      row('Net per hour', function (z) { return z.hours > 0 ? m2(z.rate) : null; }, true);
+      if (anyDrive) row('With the drive', function (z) { return z.drive ? (z.rateWithDrive4h == null ? null : m2(z.rateWithDrive4h)) : 'No drive'; }, true);
+      row('Online', function (z) { return hm(z.hours); });
+      row('Deliveries', function (z) { return z.deliveries; });
+      row('Offers per hour', function (z) { return z.offersPerHour; });
+      row('Offers taken', function (z) { return z.acceptPct == null ? null : z.acceptPct + '%'; });
+      row('Average pay taken', function (z) { return z.avgPay == null ? null : m2(z.avgPay); });
+      row('Pay per mile taken', function (z) { return z.perMile == null ? null : m2(z.perMile); });
+      row('Wait for next order', function (z) { return z.recovery == null ? null : Math.round(z.recovery) + ' min'; });
+      if (anyDrive) row('Drive from home', function (z) { return z.drive ? z.drive.min + ' min' : 'None'; });
+      h += '</tbody></table><p class="fine" style="margin:10px 0 0">Wait for next order is the typical time from a drop-off to your next accepted order.</p></div></section>';
+    }
+
+    var R = D.restaurants;
+    h += '<section><h2>Kitchens</h2><p class="sub">Minutes over or under a normal order of the same distance, with 2 or more deliveries.</p><div class="panel">';
+    if (!R.length) h += '<p class="fine">Shows up once you have delivered from the same place twice.</p>';
+    else {
+      var mx = Math.max.apply(null, R.map(function (r) { return Math.abs(r.extra); }).concat([5]));
+      h += '<ul class="rows">' + R.slice(0, 12).map(function (r) {
+        var w = 50 * Math.abs(r.extra) / mx, slow = r.extra >= 0;
+        return '<li style="display:block"><div class="sign-row" style="margin-bottom:6px"><span class="t">' + esc(r.name) + '</span><span class="m">' + plural(r.n, 'order') + ', ' + r.avgMin + ' min average</span></div>' +
+          '<div class="kbar"><div class="ktrack"><div class="mid"></div><div class="k ' + (slow ? 'slow' : 'quick') + '" style="' + (slow ? 'left:50%' : 'right:50%') + ';width:' + w.toFixed(1) + '%"></div></div>' +
+          '<div class="num" style="text-align:right;font-weight:600">' + (Math.abs(r.extra) < 0.5 ? 'normal' : (slow ? '+' : '−') + Math.abs(r.extra).toFixed(0) + ' min') + '</div></div></li>';
+      }).join('') + '</ul><div class="legend"><span class="cdot" style="background:var(--off)"></span>Quicker than normal <span class="cdot" style="background:var(--bad);margin-left:10px"></span>Slower than normal</div>';
+    }
+    return h + '</div></section>';
+  }
+
+  /* ---------- Experiment ---------- */
+  function proofView() {
+    var P = D.proof, h = '<h2>Is the coach helping?</h2>';
+    h += '<p class="sub">' + (P.since ? 'Counting dash days since ' + esc(dayName(P.since)) + '. ' : '') + 'A coin flip turns the coach on or off for each dash day, so both sides share the same weather and holidays.</p>';
+    h += '<div class="panel"><p class="verdict">' + esc(P.headline) + '</p><p class="fine">' + esc(P.detail) + '</p>';
+    var mx = Math.max(P.off.rate, P.on.rate, 1);
+    [['Coach off', P.off, 'off'], ['Coach on', P.on, 'on']].forEach(function (g) {
+      h += '<div class="hbar"><div class="lab"><span><span class="cdot ' + g[2] + '"></span>' + g[0] + ', ' + hm(g[1].hours) + '</span><b class="num">' + (g[1].hours > 0 ? rate(g[1].rate) : 'No time yet') + '</b></div>' +
+        '<div class="track"><div class="fill" style="width:' + (g[1].hours > 0 ? Math.max(0, 100 * g[1].rate / mx).toFixed(1) : 0) + '%;background:var(--' + g[2] + ')"></div></div></div>';
+    });
+    h += '</div>';
+
+    h += '<section><h2>Lift, matched by time slot</h2><div class="panel">';
+    if (P.lift == null) {
+      h += '<p class="fine">Needs at least an hour in the same time slot with the coach off and with it on.</p>';
+    } else {
+      h += '<p class="verdict" style="font-size:34px">' + (P.lift >= 0 ? '+' : '−') + m2(Math.abs(P.lift)) + ' an hour</p>' +
+        '<p class="fine">Coach-on hours compared with coach-off hours in the same time slots (' + hm(P.liftHours) + ' matched). Raw totals above can mislead if one side got more dinners.</p>';
+      if (P.lo != null) {
+        var a = Math.min(P.lo, 0, P.lift), b = Math.max(P.hi, 0, P.lift), pad = (b - a) * 0.12 || 1; a -= pad; b += pad;
+        var pos = function (v) { return (100 * (v - a) / (b - a)).toFixed(2) + '%'; };
+        h += '<div class="range" role="img" aria-label="Likely range ' + m2(P.lo) + ' to ' + m2(P.hi) + ' an hour"><div class="axis"></div>' +
+          '<div class="span" style="left:' + pos(P.lo) + ';width:calc(' + pos(P.hi) + ' - ' + pos(P.lo) + ')"></div>' +
+          '<div class="zero" style="left:' + pos(0) + '"></div><div class="zl" style="left:' + pos(0) + '">no change</div>' +
+          '<div class="pt" style="left:' + pos(P.lift) + '"></div></div>';
+        h += '<dl class="facts"><dt>Likely range of lift</dt><dd class="num">' + (P.lo >= 0 ? '+' : '') + m2(P.lo) + ' to ' + (P.hi >= 0 ? '+' : '') + m2(P.hi) + '</dd>';
+        if (P.luck != null) h += '<dt>Luck check</dt><dd class="num">' + esc(P.luck) + '</dd>';
+        h += '</dl><div class="fine" style="margin-top:10px"><p>The white mark is your lift so far. The shaded bar is the 90% likely range from resampling your days. While it still covers "no change", the gap could be luck.</p>' +
+          (P.luck != null ? '<p>Luck check: how often re-flipping the coins on paper gives a gap this big when the coach makes no difference. Under 5% means it is unlikely to be luck.</p>' : '') + '</div>';
+      }
+    }
+    h += '</div></section>';
+    h += '<section class="fine"><p>Hours and pay only, so nothing here shows what the coach said about a single offer. That keeps coach-off days honest. The Dashboard tab in the sheet has the full breakdown.</p></section>';
+    return h;
+  }
+
+  /* ---------- shell ---------- */
+  function render() {
+    if (!D) return;
+    view.innerHTML = tab === 'today' ? todayView() : tab === 'shifts' ? shiftsView() : tab === 'times' ? timesView() : proofView();
+    readout();
+    firstPaint = false;
+    document.getElementById('updated').textContent = 'Updated ' + clock(D.now);
+  }
+  document.querySelectorAll('nav.tabs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      tab = b.getAttribute('data-tab');
+      document.querySelectorAll('nav.tabs button').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
+      render(); window.scrollTo(0, 0);
+    });
+  });
+  view.addEventListener('click', function (e) {
+    var col = e.target.closest('.col'), z = e.target.closest('[data-zone]'), c = e.target.closest('[data-cell]');
+    if (col) { daySel = +col.getAttribute('data-i'); render(); }
+    else if (z) { zoneSel = z.getAttribute('data-zone'); cellSel = null; render(); }
+    else if (c) { var k = c.getAttribute('data-cell'); cellSel = cellSel === k ? null : k; render(); }
+  });
+  view.addEventListener('keydown', function (e) {
+    var col = e.target.closest && e.target.closest('.col');
+    if (col && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); daySel = +col.getAttribute('data-i'); render(); var n = view.querySelector('.col[data-i="' + daySel + '"]'); if (n) n.focus(); }
+  });
+
+  function show(d, fromCache) {
+    D = d;
+    if (!fromCache) daySel = null;
+    render();
+  }
+  function fail(title, text) {
+    document.getElementById('refresh').classList.remove('busy');
+    if (D) { document.getElementById('updated').textContent = 'Offline, showing ' + clock(D.now); return; }
+    view.innerHTML = '<div class="msg"><h2>' + esc(title) + '</h2><p>' + esc(text) + '</p></div>';
+    document.getElementById('updated').textContent = '';
+  }
+  function askToken(wrong) {
+    D = null;
+    document.getElementById('updated').textContent = '';
+    view.innerHTML = '<form class="tok" id="tok"><h2>' + (wrong ? 'That token did not work' : 'Connect your sheet') + '</h2>' +
+      '<p class="fine">Your token is in the Settings tab of your Dash Ledger sheet, the same one your Shortcuts use. It stays on this phone.</p>' +
+      '<label for="tok-in">Token</label><input id="tok-in" autocomplete="off" autocapitalize="off" spellcheck="false" required>' +
+      '<button class="go" type="submit">Show my numbers</button></form>';
+    document.getElementById('tok').addEventListener('submit', function (e) {
+      e.preventDefault();
+      setToken(document.getElementById('tok-in').value.trim());
+      load();
+    });
+  }
+  function setToken(t) {
+    token = t;
+    try { localStorage.setItem(TOKEN_KEY, t); localStorage.removeItem(CACHE); } catch (e) {}
+  }
+  var loading = false;
+  function load() {
+    var btn = document.getElementById('refresh');
+    if (window.PREVIEW_DATA) { show(window.PREVIEW_DATA); return; }
+    if (!token) { askToken(false); return; }
+    if (loading) return;
+    loading = true;
+    btn.classList.add('busy'); document.getElementById('updated').textContent = 'Updating';
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 45000);
+    fetch(API + '?action=app&token=' + encodeURIComponent(token), ctl ? { signal: ctl.signal } : {})
+      .then(function (r) { return r.text(); })
+      .then(function (txt) {
+        var d = JSON.parse(txt);
+        if (!d.ok && d.error === 'token') { askToken(true); return; }
+        if (!d.ok) { fail('Your sheet had a problem', 'It is noted in the Errors tab of your sheet. Tap Refresh to try again.'); return; }
+        try { localStorage.setItem(CACHE, txt); } catch (e) {}
+        show(d);
+      })
+      .catch(function () { fail('Could not reach your sheet', 'Check your signal, then tap Refresh at the top.'); })
+      .then(function () { loading = false; clearTimeout(timer); btn.classList.remove('busy'); });
+  }
+  document.getElementById('refresh').addEventListener('click', load);
+  view.addEventListener('click', function (e) {
+    if (e.target.id === 'change-token') { try { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(CACHE); } catch (x) {} token = ''; askToken(false); }
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && D && Date.now() - D.now > 5 * 60000) load();   // reopened from the home screen
+  });
+
+  var h0 = (location.hash || '').slice(1);   // preview only: #shifts, #times, #proof
+  if (['shifts', 'times', 'proof'].indexOf(h0) >= 0) {
+    tab = h0;
+    document.querySelectorAll('nav.tabs button').forEach(function (x) { x.setAttribute('aria-selected', String(x.getAttribute('data-tab') === tab)); });
+  }
+  if (window.PREVIEW_DATA) { load(); return; }
+  // First visit: the link ends in #t=<token>. It stays in the link so Add to Home Screen keeps it.
+  var m = /(?:^|[#&])t=([^&]+)/.exec(location.hash || '');
+  try { token = m ? decodeURIComponent(m[1]) : (localStorage.getItem(TOKEN_KEY) || ''); } catch (e) { token = m ? decodeURIComponent(m[1]) : ''; }
+  if (m) { try { if (localStorage.getItem(TOKEN_KEY) !== token) setToken(token); } catch (e) {} }
+  try { var c = JSON.parse(localStorage.getItem(CACHE) || 'null'); if (token && c && c.ok) show(c, true); } catch (e) {}
+  load();
+})();
+</script>
+</body>
+</html>
