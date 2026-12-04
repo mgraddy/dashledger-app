@@ -38,8 +38,11 @@
     --round: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--label); font: 17px/1.35 var(--text); padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+  html { -webkit-text-size-adjust: 100%; min-height: 100%; background: var(--bg); }
+  /* Always at least a full screen tall: on iPhone a page shorter than the screen lets the fixed tab bar and
+     backdrop ride up and shows a black strip below them (seen on the Experiment tab). */
+  body { margin: 0; background: var(--bg); color: var(--label); font: 17px/1.35 var(--text); padding-bottom: calc(104px + env(safe-area-inset-bottom));
+    min-height: 100vh; min-height: 100lvh; }
 
   /* Backdrop: dim glows in the data colors, fixed behind everything, so the glass has something to bend. */
   .backdrop { position: fixed; inset: -10vh -10vw; z-index: -1; pointer-events: none;
@@ -209,6 +212,17 @@
   nav.tabs button[aria-selected="true"] { color: var(--tint); }
   nav.tabs button[aria-selected="true"] .on-ic { display: block; }
   nav.tabs button[aria-selected="true"] .off-ic { display: none; }
+  /* Tap feedback, like iOS: the tapped tab swells a touch and a soft light blooms inside its pill. */
+  @media (prefers-reduced-motion: no-preference) {
+    nav.tabs button.pop { animation: tabpop 380ms cubic-bezier(.3, .7, .4, 1); }
+    nav.tabs button.pop svg { animation: tabicon 380ms cubic-bezier(.3, .7, .4, 1); }
+    nav.tabs button.pop::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+      background: radial-gradient(closest-side at 50% 42%, rgba(255,255,255,0.28), rgba(255,255,255,0) 100%);
+      animation: tabflash 420ms ease-out forwards; }
+    @keyframes tabpop { 0% { transform: scale(1); } 35% { transform: scale(1.06); } 100% { transform: scale(1); } }
+    @keyframes tabicon { 0% { transform: scale(1); } 35% { transform: scale(1.1); } 100% { transform: scale(1); } }
+    @keyframes tabflash { 0% { opacity: 0; transform: scale(0.7); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.15); } }
+  }
 
   .msg { padding: 40px 8px; text-align: center; color: var(--label-2); }
   .msg h2 { color: var(--label); font-size: 22px; }
@@ -522,6 +536,7 @@
     b.addEventListener('click', function () {
       tab = b.getAttribute('data-tab');
       document.querySelectorAll('nav.tabs button').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
+      b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
       render(); window.scrollTo(0, 0);
     });
   });
