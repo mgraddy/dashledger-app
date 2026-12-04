@@ -296,8 +296,7 @@
   var open = {}, D = null, tab = 'today', zoneSel = '', daySel = null, cellSel = null, firstPaint = true, token = '', liveTimer = null;
   var view = document.getElementById('view');
   var CACHE = 'dashledger-app-v1', TOKEN_KEY = 'dashledger-token', NOTES = 'dashledger-problems';
-  // The saved copy (sw.js) went in at 12:27 on 12/4 and the home screen app could not reach the sheet from 12:28.
-  // To test it: '1' = keep the saved copy off (the sheet only answered without it); a time = trying without it since then.
+  // Left over from a 12/4 test of the saved copy (the real cause was school Wi-Fi blocking Google): cleared on start.
   var NOSW = 'dashledger-no-saved-copy';
   var WHERE = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) ? 'home screen app' : 'browser';
   var API = 'https://script.google.com/macros/s/AKfycbwUYbfuqsGnx32SMckKSzPw0u6Hb2liIuN54RnPoFOWcxioCg4YlqqEJQZLiHwFe0dz/exec';
@@ -705,8 +704,6 @@
       try { localStorage.setItem(CACHE, JSON.stringify(d)); } catch (e) {}
       if (res.via !== 'normal' || attempt > 1 || secs() > 20) note('Got through the ' + res.via + ', try ' + attempt + ', ' + secs() + ' s; the sheet took ' + Math.round((d.ms || 0) / 1000) + ' s');
       lastFailed = false;
-      var nosw = lsGet(NOSW);
-      if (nosw && nosw !== '1') { lsSet(NOSW, '1'); note('Got through with the saved copy turned off, so it stays off'); }
       sendNotes();
       document.getElementById('warn').hidden = true;
       show(d);
@@ -719,19 +716,13 @@
       if (me.dropped || attempt < 2) { setTimeout(function () { load(attempt + 1); }, me.dropped ? 0 : 2500); return; }
       var detail = what + ' after ' + secs() + ' s, try ' + attempt + ', ' + WHERE + (navigator.onLine === false ? ', phone says offline' : '');
       checks().then(function (c) {
-        note('Checks after failing: ' + c);
-        var nosw = lsGet(NOSW);
-        // In the home screen app, try once without the saved copy: if the sheet answers then, it stays off.
-        if (WHERE === 'home screen app' && !nosw && navigator.serviceWorker && navigator.serviceWorker.controller) {
-          lsSet(NOSW, String(Date.now()));
-          document.getElementById('updated').textContent = 'Trying another way';
-          navigator.serviceWorker.getRegistrations().then(function (regs) {
-            return Promise.all(regs.map(function (r) { return r.unregister(); }));
-          }).then(function () { location.reload(); }, function () { location.reload(); });
+        note('Checks after failing: ' + c.text);
+        // Other sites answer but Google does not: a network that blocks Google, like school or work Wi-Fi.
+        if (c.r[2] !== 'ok' && c.r[1] !== 'ok' && (c.r[0] === 'ok' || c.r[3] === 'ok' || c.r[4] === 'ok')) {
+          fail('This Wi-Fi blocks your sheet', 'Some networks, like school or work Wi-Fi, block Google, where your sheet lives. Turn off Wi-Fi to use cell data, then tap the refresh arrow.', detail + '; ' + c.text);
           return;
         }
-        if (nosw && nosw !== '1') { lsDel(NOSW); note('Failed with the saved copy off too, so it is back on'); registerSW(); }
-        fail('Could not reach your sheet', 'Check your signal, then tap the refresh arrow.', detail + '; ' + c);
+        fail('Could not reach your sheet', 'Check your signal, then tap the refresh arrow.', detail + '; ' + c.text);
       });
     });
   }
@@ -755,8 +746,8 @@
       probe('https://cdn.jsdelivr.net/npm/?check=' + t, { mode: 'no-cors', cache: 'no-store' })
     ]).then(function (r) {
       var ios = (/OS (\d+)_(\d+)/.exec(navigator.userAgent) || []).slice(1).join('.');
-      return 'checks: this site ' + r[0] + ', google.com ' + r[1] + ', sheet ' + r[2] + ', apple.com ' + r[3] + ', jsdelivr ' + r[4] + ', saved copy ' +
-        (navigator.serviceWorker && navigator.serviceWorker.controller ? 'on' : 'off') + (ios ? ', iOS ' + ios : '');
+      return { r: r, text: 'checks: this site ' + r[0] + ', google.com ' + r[1] + ', sheet ' + r[2] + ', apple.com ' + r[3] + ', jsdelivr ' + r[4] + ', saved copy ' +
+        (navigator.serviceWorker && navigator.serviceWorker.controller ? 'on' : 'off') + (ios ? ', iOS ' + ios : '') };
     });
   }
   function registerSW() {
@@ -783,7 +774,8 @@
     document.querySelectorAll('nav.tabs button').forEach(function (x) { x.setAttribute('aria-selected', String(x.getAttribute('data-tab') === tab)); });
   }
   if (window.PREVIEW_DATA) { load(); return; }
-  if (!lsGet(NOSW)) registerSW();
+  lsDel(NOSW);
+  registerSW();
   // First visit: the link ends in #t=<token>. It stays in the link so Add to Home Screen keeps it.
   var m = /(?:^|[#&])t=([^&]+)/.exec(location.hash || '');
   try { token = m ? decodeURIComponent(m[1]) : (localStorage.getItem(TOKEN_KEY) || ''); } catch (e) { token = m ? decodeURIComponent(m[1]) : ''; }

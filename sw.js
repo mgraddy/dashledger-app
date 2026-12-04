@@ -1,7 +1,7 @@
 // Keeps a copy of the page on the phone, so the home screen app opens even when GitHub is slow to answer.
 // Network first: a fresh copy when it comes within 3 seconds, else the saved one. Your numbers are not cached here:
 // they come from the Apps Script, which is on another site and is left alone.
-var CACHE = 'dashledger-shell-v8';
+var CACHE = 'dashledger-shell-v9';
 var SHELL = ['./index.html', './manifest.webmanifest', './rings-180.png', './rings-192.png', './rings-512.png'];
 
 self.addEventListener('install', function (e) {
