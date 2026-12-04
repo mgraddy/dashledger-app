@@ -512,10 +512,12 @@
     if (!fromCache) daySel = null;
     render();
   }
-  function fail(title, text) {
+  function fail(title, text, detail) {
     document.getElementById('refresh').classList.remove('busy');
     if (D) { document.getElementById('updated').textContent = 'Offline, showing ' + clock(D.now); return; }
-    view.innerHTML = '<div class="msg"><h2>' + esc(title) + '</h2><p>' + esc(text) + '</p></div>';
+    view.innerHTML = '<div class="msg"><h2>' + esc(title) + '</h2><p>' + esc(text) + '</p>' +
+      '<button type="button" class="go" id="retry" style="background:var(--sign);color:var(--sign-ink);border-radius:8px;padding:12px 22px;font-weight:600">Try again</button>' +
+      (detail ? '<p class="fine" style="margin-top:22px">Details: ' + esc(detail) + '</p>' : '') + '</div>';
     document.getElementById('updated').textContent = '';
   }
   function askToken(wrong) {
@@ -543,22 +545,33 @@
     if (loading) return;
     loading = true;
     btn.classList.add('busy'); document.getElementById('updated').textContent = 'Updating';
-    var ctl = window.AbortController ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 45000);
-    fetch(API + '?action=app&token=' + encodeURIComponent(token), ctl ? { signal: ctl.signal } : {})
-      .then(function (r) { return r.text(); })
-      .then(function (txt) {
-        var d = JSON.parse(txt);
+    var ctl = window.AbortController ? new AbortController() : null, t0 = Date.now(), timedOut = false;
+    var timer = setTimeout(function () { timedOut = true; if (ctl) ctl.abort(); }, 90000);
+    var opts = { cache: 'no-store', credentials: 'omit', redirect: 'follow' };
+    if (ctl) opts.signal = ctl.signal;
+    fetch(API + '?action=app&token=' + encodeURIComponent(token) + '&_=' + Date.now(), opts)
+      .then(function (r) { return r.text().then(function (txt) { return { status: r.status, url: r.url, txt: txt }; }); })
+      .then(function (res) {
+        var d;
+        try { d = JSON.parse(res.txt); } catch (e) {
+          throw new Error('HTTP ' + res.status + ' from ' + String(res.url).split('?')[0].replace(/^https:\/\//, '') + ', not data: ' + res.txt.replace(/\s+/g, ' ').slice(0, 90));
+        }
         if (!d.ok && d.error === 'token') { askToken(true); return; }
-        if (!d.ok) { fail('Your sheet had a problem', 'It is noted in the Errors tab of your sheet. Tap Refresh to try again.'); return; }
-        try { localStorage.setItem(CACHE, txt); } catch (e) {}
+        if (!d.ok) { fail('Your sheet had a problem', 'It is noted in the Errors tab of your sheet.', d.error); return; }
+        try { localStorage.setItem(CACHE, res.txt); } catch (e) {}
         show(d);
       })
-      .catch(function () { fail('Could not reach your sheet', 'Check your signal, then tap Refresh at the top.'); })
+      .catch(function (err) {
+        var secs = Math.round((Date.now() - t0) / 1000);
+        fail('Could not reach your sheet', timedOut ? 'Your sheet took too long to answer.' : 'Check your signal, then try again.',
+          (timedOut ? 'No answer in ' : (err && err.name || 'Error') + ': ' + (err && err.message || '') + ' after ') + secs + ' s' +
+          (navigator.standalone ? ', home screen app' : ', browser') + (navigator.onLine === false ? ', phone says offline' : ''));
+      })
       .then(function () { loading = false; clearTimeout(timer); btn.classList.remove('busy'); });
   }
   document.getElementById('refresh').addEventListener('click', load);
   view.addEventListener('click', function (e) {
+    if (e.target.id === 'retry') { load(); return; }
     if (e.target.id === 'change-token') { try { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(CACHE); } catch (x) {} token = ''; askToken(false); }
   });
   document.addEventListener('visibilitychange', function () {
