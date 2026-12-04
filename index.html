@@ -647,11 +647,11 @@
       R.slice(0, 12).forEach(function (r) {
         var w = 50 * Math.abs(r.extra) / mx, slow = r.extra >= 0;
         h += '<div class="li"><div class="grow"><div class="t">' + esc(r.name) + '</div><div class="s">' + plural(r.n, 'order') + ', ' + r.avgMin + ' min average</div>' +
-          '<div class="kt"><div class="mid"></div><div class="k" style="' + (slow ? 'left:50%' : 'right:50%') + ';width:' + w.toFixed(1) + '%;background:' + (slow ? 'var(--time)' : 'var(--base)') + '"></div></div></div>' +
+          '<div class="kt"><div class="mid"></div><div class="k" style="' + (slow ? 'left:50%' : 'right:50%') + ';width:' + w.toFixed(1) + '%;background:' + (slow ? 'var(--base)' : 'var(--time)') + '"></div></div></div>' +
           '<div class="end"><div class="r">' + (Math.abs(r.extra) < 0.5 ? 'Normal' : (slow ? '+' : '−') + Math.abs(r.extra).toFixed(0) + ' min') + '</div></div></div>';
       });
     }
-    return h + '</div><p class="foot">Minutes over or under a normal order of the same distance. Orange runs slow, gray runs quick.</p>';
+    return h + '</div><p class="foot">Minutes over or under a normal order of the same distance. Orange runs quick, gray runs slow.</p>';
   }
 
   /* ---------- Places (opened from Best Times) ---------- */
