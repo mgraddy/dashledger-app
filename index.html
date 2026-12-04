@@ -218,6 +218,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
     </button>
   </header>
+  <p id="warn" class="fine" role="status" hidden style="margin:-6px 0 14px"></p>
   <main id="view"><div class="skel"></div><div class="skel s2"></div></main>
 </div>
 
@@ -513,8 +514,15 @@
     render();
   }
   function fail(title, text, detail) {
+    lastFailed = true;
     document.getElementById('refresh').classList.remove('busy');
-    if (D) { document.getElementById('updated').textContent = 'Offline, showing ' + clock(D.now); return; }
+    if (D) {   // keep showing the last numbers, and say why they are not fresh
+      document.getElementById('updated').textContent = 'Not updated, showing ' + clock(D.now);
+      var w = document.getElementById('warn');
+      w.textContent = text + (detail ? ' Details: ' + detail : '');
+      w.hidden = false;
+      return;
+    }
     view.innerHTML = '<div class="msg"><h2>' + esc(title) + '</h2><p>' + esc(text) + '</p>' +
       '<button type="button" class="go" id="retry" style="background:var(--sign);color:var(--sign-ink);border-radius:8px;padding:12px 22px;font-weight:600">Try again</button>' +
       (detail ? '<p class="fine" style="margin-top:22px">Details: ' + esc(detail) + '</p>' : '') + '</div>';
@@ -537,46 +545,59 @@
     token = t;
     try { localStorage.setItem(TOKEN_KEY, t); localStorage.removeItem(CACHE); } catch (e) {}
   }
-  var loading = false;
-  function load() {
+  var loading = null, lastFailed = false;   // loading = the request in flight: {ctl, t0, dropped}
+  function load(attempt) {
+    attempt = attempt || 1;
     var btn = document.getElementById('refresh');
     if (window.PREVIEW_DATA) { show(window.PREVIEW_DATA); return; }
     if (!token) { askToken(false); return; }
     if (loading) return;
-    loading = true;
+    var me = loading = { ctl: window.AbortController ? new AbortController() : null, t0: Date.now(), dropped: false, timedOut: false };
     btn.classList.add('busy'); document.getElementById('updated').textContent = 'Updating';
-    var ctl = window.AbortController ? new AbortController() : null, t0 = Date.now(), timedOut = false;
-    var timer = setTimeout(function () { timedOut = true; if (ctl) ctl.abort(); }, 90000);
+    var timer = setTimeout(function () { me.timedOut = true; if (me.ctl) me.ctl.abort(); }, 90000);
     var opts = { cache: 'no-store', credentials: 'omit', redirect: 'follow' };
-    if (ctl) opts.signal = ctl.signal;
+    if (me.ctl) opts.signal = me.ctl.signal;
+    function done() { clearTimeout(timer); if (loading === me) loading = null; btn.classList.remove('busy'); }
     fetch(API + '?action=app&token=' + encodeURIComponent(token) + '&_=' + Date.now(), opts)
       .then(function (r) { return r.text().then(function (txt) { return { status: r.status, url: r.url, txt: txt }; }); })
       .then(function (res) {
+        done();
         var d;
         try { d = JSON.parse(res.txt); } catch (e) {
-          throw new Error('HTTP ' + res.status + ' from ' + String(res.url).split('?')[0].replace(/^https:\/\//, '') + ', not data: ' + res.txt.replace(/\s+/g, ' ').slice(0, 90));
+          fail('Could not read your sheet', 'Your sheet sent something unexpected.',
+            'HTTP ' + res.status + ' from ' + String(res.url).split('?')[0].replace(/^https:\/\//, '') + ': ' + res.txt.replace(/\s+/g, ' ').slice(0, 90));
+          return;
         }
         if (!d.ok && d.error === 'token') { askToken(true); return; }
         if (!d.ok) { fail('Your sheet had a problem', 'It is noted in the Errors tab of your sheet.', d.error); return; }
         try { localStorage.setItem(CACHE, res.txt); } catch (e) {}
+        lastFailed = false;
+        document.getElementById('warn').hidden = true;
         show(d);
-      })
-      .catch(function (err) {
-        var secs = Math.round((Date.now() - t0) / 1000);
-        fail('Could not reach your sheet', timedOut ? 'Your sheet took too long to answer.' : 'Check your signal, then try again.',
-          (timedOut ? 'No answer in ' : (err && err.name || 'Error') + ': ' + (err && err.message || '') + ' after ') + secs + ' s' +
+      }, function (err) {
+        done();
+        // iOS drops requests when the app goes to the background: start again quietly, once.
+        if (me.dropped || (!me.timedOut && attempt < 2)) { setTimeout(function () { load(attempt + 1); }, me.dropped ? 0 : 2500); return; }
+        var secs = Math.round((Date.now() - me.t0) / 1000);
+        fail('Could not reach your sheet', me.timedOut ? 'Your sheet took too long to answer.' : 'Check your signal, then tap the refresh arrow.',
+          (me.timedOut ? 'No answer in ' : (err && err.name || 'Error') + ': ' + (err && err.message || '') + ' after ') + secs + ' s, try ' + attempt +
           (navigator.standalone ? ', home screen app' : ', browser') + (navigator.onLine === false ? ', phone says offline' : ''));
-      })
-      .then(function () { loading = false; clearTimeout(timer); btn.classList.remove('busy'); });
+      });
   }
-  document.getElementById('refresh').addEventListener('click', load);
+  document.getElementById('refresh').addEventListener('click', function () { load(); });
   view.addEventListener('click', function (e) {
     if (e.target.id === 'retry') { load(); return; }
     if (e.target.id === 'change-token') { try { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(CACHE); } catch (x) {} token = ''; askToken(false); }
   });
-  document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'visible' && D && Date.now() - D.now > 5 * 60000) load();   // reopened from the home screen
-  });
+  function wake() {
+    if (document.visibilityState !== 'visible' || !token) return;
+    // A request left hanging while the app was in the background: drop it and ask again.
+    if (loading && Date.now() - loading.t0 > 8000) { loading.dropped = true; if (loading.ctl) loading.ctl.abort(); return; }
+    if (D && (lastFailed || Date.now() - D.now > 5 * 60000)) load();   // reopened from the home screen
+  }
+  document.addEventListener('visibilitychange', wake);
+  window.addEventListener('pageshow', wake);
+  window.addEventListener('online', function () { if (lastFailed) load(); });
 
   var h0 = (location.hash || '').slice(1);   // preview only: #shifts, #times, #proof
   if (['shifts', 'times', 'proof'].indexOf(h0) >= 0) {
