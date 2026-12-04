@@ -126,6 +126,16 @@
   .kv3 .hd { color: var(--label-2); font-size: 13px; font-family: var(--text); }
   @media (prefers-reduced-motion: reduce) { .xp, .xin, .chev, .xc { transition: none; } }
 
+  /* Places screen */
+  .li.go { width: 100%; text-align: left; }
+  .val + .chev { margin-left: 6px; }
+  .li.xc:not(.icon) .xin { padding-left: 0; }
+  .back { display: inline-flex; align-items: center; gap: 2px; color: var(--tint); font-size: 17px; font-weight: 400; min-height: 34px; margin-left: -6px; }
+  .back svg { width: 22px; height: 22px; }
+  .search { width: 100%; font: 17px var(--text); color: var(--label); background: rgba(118,118,128,0.24); border: 0; border-radius: 12px;
+    padding: 9px 12px; margin-bottom: 12px; -webkit-appearance: none; appearance: none; }
+  .search::placeholder { color: var(--label-2); }
+
   /* Next dash card */
   .nd { font: 600 22px/1.2 var(--text); margin: 2px 0 2px; }
   .ndw { font-size: 16px; font-weight: 600; color: var(--label); margin-bottom: 6px; }
@@ -250,6 +260,20 @@
   nav.tabs button[aria-selected="true"] { color: var(--tint); }
   nav.tabs button[aria-selected="true"] .on-ic { display: block; }
   nav.tabs button[aria-selected="true"] .off-ic { display: none; }
+  /* Drag along the bar to move between tabs: a brighter glass lens follows your thumb, swells a little,
+     and the tab under it lights up; let go to open that tab. */
+  nav.tabs .in { touch-action: none; -webkit-user-select: none; user-select: none; }
+  nav.tabs .lens { position: absolute; top: 4px; bottom: 4px; left: 0; width: 25%; border-radius: 999px; pointer-events: none; z-index: 1; opacity: 0;
+    transform: translateX(var(--x, 0px)) scale(1);
+    background: radial-gradient(closest-side, rgba(255,255,255,0.30), rgba(255,255,255,0.12) 70%, rgba(255,255,255,0.05));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.38), inset 0 -1px 0 rgba(255,255,255,0.08), 0 6px 18px rgba(0,0,0,0.30);
+    transition: opacity 220ms ease, transform 260ms cubic-bezier(.3, .7, .4, 1); }
+  nav.tabs .in.touching .lens { opacity: 1; transform: translateX(var(--x, 0px)) scale(1.1); }
+  nav.tabs .in.dragging .lens { transition: opacity 220ms ease, transform 70ms linear; }
+  nav.tabs .in.touching button[aria-selected="true"] { background: transparent; box-shadow: none; }
+  nav.tabs button.under { color: var(--label); }
+  nav.tabs button.under[aria-selected="true"] { color: var(--tint); }
+
   /* Tap feedback, like iOS: the tapped tab swells a touch and a soft light blooms inside its pill. */
   @media (prefers-reduced-motion: no-preference) {
     nav.tabs button.pop { animation: tabpop 380ms cubic-bezier(.3, .7, .4, 1); }
@@ -290,7 +314,7 @@
 </div>
 
 <nav class="tabs" aria-label="Sections">
-  <div class="in glass" role="tablist">
+  <div class="in glass" role="tablist"><span class="lens" aria-hidden="true"></span>
     <button type="button" role="tab" data-tab="today" aria-selected="true">
       <svg class="off-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="2"/></svg>
       <svg class="on-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.3"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg>Today</button>
@@ -565,7 +589,7 @@
   }
 
   /* ---------- Best times ---------- */
-  var SLOTS = [['Breakfast', '6 to 10:30 am'], ['Lunch', '10:30 am to 2'], ['Afternoon', '2 to 5 pm'], ['Dinner', '5 to 9 pm'], ['Late night', '9 pm to 2 am'], ['Overnight', '2 to 6 am']];
+  var SLOTS = [['Breakfast', '6 am to 10:30 am'], ['Lunch', '10:30 am to 2 pm'], ['Afternoon', '2 pm to 5 pm'], ['Dinner', '5 pm to 9 pm'], ['Late night', '9 pm to 2 am'], ['Overnight', '2 am to 6 am']];
   function timesView() {
     var zones = D.zones, h = '';
     if (zones.length > 1) {
@@ -611,6 +635,10 @@
       h += '</div><p class="foot">' + (zones.some(function (z) { return z.drive; }) ? 'With the drive counts the trip from home and back on a 4-hour shift. ' : '') + 'Next order wait is the typical time from a drop-off to your next accepted order.</p>';
     }
 
+    if (D.places) {
+      h += '<div class="list glass"><button type="button" class="li go" data-go="places"><span class="grow t">All places</span><span class="val">' +
+        plural(D.places.length, 'place') + '</span>' + CHEV + '</button></div>';
+    }
     var R = D.restaurants;
     h += '<div class="sec">Kitchens</div><div class="list glass">';
     if (!R.length) h += '<div class="li"><span class="s">Shows up once you have delivered from the same place twice.</span></div>';
@@ -624,6 +652,37 @@
       });
     }
     return h + '</div><p class="foot">Minutes over or under a normal order of the same distance. Orange runs slow, gray runs quick.</p>';
+  }
+
+  /* ---------- Places (opened from Best Times) ---------- */
+  var sub = null, placeSort = 'n', placeQ = '';
+  function lastText(ms) {
+    var d = new Date(ms), t = new Date(); t.setHours(0, 0, 0, 0);
+    var diff = Math.round((t.getTime() - new Date(ms).setHours(0, 0, 0, 0)) / 86400000);
+    return diff <= 0 ? 'today' : diff === 1 ? 'yesterday' : diff < 7 ? d.toLocaleDateString('en-US', { weekday: 'long' }) : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+  function placesView() {
+    var P = D.places || [], tot = P.reduce(function (a, p) { return a + p.n; }, 0);
+    return '<div class="sub" style="margin:-2px 0 12px">' + plural(P.length, 'place') + ', ' + plural(tot, 'order') + ' delivered. Each store of a double order counts once.</div>' +
+      '<input id="pq" class="search" type="search" placeholder="Search" value="' + esc(placeQ) + '" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search places">' +
+      '<div class="seg glass" role="group" aria-label="Sort">' + [['n', 'Most orders'], ['last', 'Recent'], ['name', 'A to Z']].map(function (b) {
+        return '<button type="button" data-psort="' + b[0] + '" aria-pressed="' + (placeSort === b[0]) + '">' + b[1] + '</button>';
+      }).join('') + '</div><div id="plist">' + placeRows() + '</div>';
+  }
+  function placeRows() {
+    var q = placeQ.trim().toLowerCase();
+    var P = (D.places || []).filter(function (p) { return !q || p.name.toLowerCase().indexOf(q) >= 0; });
+    P.sort(placeSort === 'name' ? function (a, b) { return a.name.localeCompare(b.name); } :
+      placeSort === 'last' ? function (a, b) { return b.last - a.last; } : function (a, b) { return b.n - a.n || b.last - a.last; });
+    if (!P.length) return '<div class="msg" style="padding:24px 8px">' + (q ? 'No places match.' : 'No deliveries yet.') + '</div>';
+    return '<div class="list glass">' + P.map(function (p) {
+      return '<div ' + xAttrs('place:' + p.name, 'li') + '><div class="grow"><div class="t">' + esc(p.name) + '</div><div class="s">Last order ' + lastText(p.last) + (p.zone ? ' in ' + esc(p.zone) : '') + '</div></div>' +
+        '<div class="end"><div class="r">' + p.n + '</div><div class="s">' + (p.n === 1 ? 'order' : 'orders') + '</div></div>' + CHEV +
+        xPart('<dl class="kv">' + kv('Offers from here', p.offers + ', took ' + p.n) + kv('Average pay', p.avgPay == null ? '–' : m2(p.avgPay)) +
+          kv('Net per hour', p.rate == null ? '–' : m2(p.rate) + '/hr') +
+          kv('Last delivery', new Date(p.last).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ', ' + clock(p.last)) + '</dl>' +
+          (p.avgPay == null ? '' : '<div class="s" style="white-space:normal;margin-top:8px">Pay and per hour count single orders only.</div>')) + '</div>';
+    }).join('') + '</div>';
   }
 
   /* ---------- Experiment ---------- */
@@ -660,9 +719,11 @@
   /* ---------- shell ---------- */
   function render() {
     if (!D) return;
-    document.getElementById('title').textContent = TITLES[tab];
-    document.getElementById('when').textContent = dayDate(D.today).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-    view.innerHTML = tab === 'today' ? todayView() : tab === 'shifts' ? shiftsView() : tab === 'times' ? timesView() : proofView();
+    document.getElementById('title').textContent = sub === 'places' ? 'Places' : TITLES[tab];
+    var when = document.getElementById('when');
+    if (sub) when.innerHTML = '<button type="button" class="back" id="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>' + TITLES[tab] + '</button>';
+    else when.textContent = dayDate(D.today).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    view.innerHTML = sub === 'places' ? placesView() : tab === 'today' ? todayView() : tab === 'shifts' ? shiftsView() : tab === 'times' ? timesView() : proofView();
     document.getElementById('updated').textContent = 'Updated ' + clock(D.now);
     if (firstPaint && tab === 'today') {   // the rings draw in once, the way Fitness does
       var arcs = view.querySelectorAll('.rings .arc');
@@ -676,18 +737,68 @@
   }
   document.querySelectorAll('nav.tabs button').forEach(function (b) {
     b.addEventListener('click', function () {
-      tab = b.getAttribute('data-tab');
+      tab = b.getAttribute('data-tab'); sub = null;
       document.querySelectorAll('nav.tabs button').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
       b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
       render(); window.scrollTo(0, 0);
     });
   });
+  // Drag along the tab bar (see the .lens styles).
+  (function () {
+    var bar = document.querySelector('nav.tabs .in'), lens = bar.querySelector('.lens'), btns = [].slice.call(bar.querySelectorAll('button'));
+    var x0 = 0, moved = false, on = false;
+    function at(x) {   // the tab under x, and the lens placed there
+      var r = bar.getBoundingClientRect(), w = (r.width - 8) / btns.length;
+      lens.style.width = w + 'px';
+      var left = Math.max(4, Math.min(r.width - 4 - w, x - r.left - w / 2));
+      bar.style.setProperty('--x', left + 'px');
+      var i = Math.max(0, Math.min(btns.length - 1, Math.floor((x - r.left - 4) / w)));
+      btns.forEach(function (b, j) { b.classList.toggle('under', j === i); });
+      return btns[i];
+    }
+    bar.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) return;
+      on = true; moved = false; x0 = e.touches[0].clientX;
+      bar.classList.add('dragging'); at(x0);
+      requestAnimationFrame(function () { if (on) bar.classList.add('touching'); });
+    }, { passive: true });
+    bar.addEventListener('touchmove', function (e) {
+      if (!on) return;
+      if (Math.abs(e.touches[0].clientX - x0) > 8) moved = true;
+      at(e.touches[0].clientX);
+    }, { passive: true });
+    function end(e) {
+      if (!on) return;
+      on = false;
+      var t = e.changedTouches && e.changedTouches[0], b = t ? at(t.clientX) : null;
+      bar.classList.remove('dragging');
+      if (b) {   // glide onto the chosen tab, then fade
+        var r = bar.getBoundingClientRect(), br = b.getBoundingClientRect();
+        bar.style.setProperty('--x', (br.left - r.left) + 'px');
+      }
+      setTimeout(function () { bar.classList.remove('touching'); btns.forEach(function (x) { x.classList.remove('under'); }); }, 120);
+      if (moved && b && e.cancelable) { e.preventDefault(); b.click(); }   // a drag: open the tab under the thumb (a tap clicks by itself)
+    }
+    bar.addEventListener('touchend', end, { passive: false });
+    bar.addEventListener('touchcancel', function () { on = false; bar.classList.remove('dragging', 'touching'); btns.forEach(function (x) { x.classList.remove('under'); }); });
+  })();
+
   view.addEventListener('click', function (e) {
     var col = e.target.closest('.col'), z = e.target.closest('[data-zone]'), c = e.target.closest('[data-cell]');
     if (col) { var i = +col.getAttribute('data-i'); daySel = daySel === i ? null : i; render(); }
     else if (z) { zoneSel = z.getAttribute('data-zone'); cellSel = null; render(); }
     else if (c) { var k = c.getAttribute('data-cell'); cellSel = cellSel === k ? null : k; render(); }
+    else if (e.target.closest('[data-go]')) { sub = e.target.closest('[data-go]').getAttribute('data-go'); render(); window.scrollTo(0, 0); }
+    else if (e.target.closest('[data-psort]')) { placeSort = e.target.closest('[data-psort]').getAttribute('data-psort'); render(); }
     else { var x = e.target.closest('[data-x]'); if (x) toggleX(x); }
+  });
+  view.addEventListener('input', function (e) {
+    if (e.target.id !== 'pq') return;
+    placeQ = e.target.value;
+    document.getElementById('plist').innerHTML = placeRows();
+  });
+  document.getElementById('when').addEventListener('click', function (e) {
+    if (e.target.closest('#back')) { sub = null; render(); window.scrollTo(0, 0); }
   });
   function toggleX(x) {
     var key = x.getAttribute('data-x');
@@ -901,7 +1012,8 @@
   window.addEventListener('pageshow', wake);
   window.addEventListener('online', function () { if (lastFailed) load(); });
 
-  var h0 = (location.hash || '').slice(1);   // preview only: #shifts, #times, #proof
+  var h0 = (location.hash || '').slice(1);   // preview only: #shifts, #times, #proof, #places
+  if (h0 === 'places') { h0 = 'times'; sub = 'places'; }
   if (['shifts', 'times', 'proof'].indexOf(h0) >= 0) {
     tab = h0;
     document.querySelectorAll('nav.tabs button').forEach(function (x) { x.setAttribute('aria-selected', String(x.getAttribute('data-tab') === tab)); });
