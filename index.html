@@ -750,10 +750,12 @@
     return Promise.all([
       probe('manifest.webmanifest?check=' + t, { cache: 'no-store' }),
       probe('https://www.google.com/generate_204?check=' + t, { mode: 'no-cors', cache: 'no-store' }),
-      probe(API + '?check=' + t, { mode: 'no-cors', cache: 'no-store' })
+      probe(API + '?check=' + t, { mode: 'no-cors', cache: 'no-store' }),
+      probe('https://www.apple.com/library/test/success.html?check=' + t, { mode: 'no-cors', cache: 'no-store' }),
+      probe('https://cdn.jsdelivr.net/npm/?check=' + t, { mode: 'no-cors', cache: 'no-store' })
     ]).then(function (r) {
       var ios = (/OS (\d+)_(\d+)/.exec(navigator.userAgent) || []).slice(1).join('.');
-      return 'checks: this site ' + r[0] + ', google.com ' + r[1] + ', sheet ' + r[2] + ', saved copy ' +
+      return 'checks: this site ' + r[0] + ', google.com ' + r[1] + ', sheet ' + r[2] + ', apple.com ' + r[3] + ', jsdelivr ' + r[4] + ', saved copy ' +
         (navigator.serviceWorker && navigator.serviceWorker.controller ? 'on' : 'off') + (ios ? ', iOS ' + ios : '');
     });
   }
