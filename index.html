@@ -33,13 +33,38 @@
     --base: #8E8E93;           /* the comparison side: coach off, the week before */
     --live: #30D158;
     --warn: #FF9F0A;
-    --heat-1: #1757ac; --heat-2: #2370cd; --heat-3: #338ced; --heat-4: #6aabf1; --heat-5: #9dc8f7;
+    --heat-1: #1b64be; --heat-2: #257de0; --heat-3: #519ced; --heat-4: #84b9f3; --heat-5: #b6d5f8;
     --text: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif;
     --round: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--label); font: 17px/1.35 var(--text); padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  body { margin: 0; background: var(--bg); color: var(--label); font: 17px/1.35 var(--text); padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+
+  /* Backdrop: dim glows in the data colors, fixed behind everything, so the glass has something to bend. */
+  .backdrop { position: fixed; inset: -10vh -10vw; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(42vmax 34vmax at 12% 8%, rgba(0, 168, 136, 0.38), transparent 70%),
+      radial-gradient(38vmax 30vmax at 92% 30%, rgba(51, 140, 237, 0.34), transparent 70%),
+      radial-gradient(34vmax 28vmax at 18% 72%, rgba(231, 102, 36, 0.20), transparent 70%),
+      radial-gradient(40vmax 32vmax at 85% 95%, rgba(94, 92, 230, 0.26), transparent 70%),
+      linear-gradient(180deg, #05070a, #07090d 60%, #040506); }
+  @media (prefers-reduced-motion: no-preference) {
+    .backdrop { animation: drift 60s ease-in-out infinite alternate; }
+    @keyframes drift { to { transform: translate3d(3vw, -2vh, 0) scale(1.06); } }
+  }
+
+  /* Liquid glass: a see-through tinted fill, a strong blur, a light rim brighter at the top left, a soft shadow. */
+  .glass { position: relative; isolation: isolate;
+    background: linear-gradient(160deg, rgba(255,255,255,0.10), rgba(255,255,255,0.025) 45%, rgba(255,255,255,0.05)), rgba(30, 30, 34, 0.60);
+    -webkit-backdrop-filter: blur(28px) saturate(170%); backdrop-filter: blur(28px) saturate(170%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), inset 0 -1px 0 rgba(255,255,255,0.04), 0 10px 30px rgba(0,0,0,0.35); }
+  .glass::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 1;
+    background: linear-gradient(140deg, rgba(255,255,255,0.42), rgba(255,255,255,0.08) 32%, rgba(255,255,255,0.03) 60%, rgba(255,255,255,0.20));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background: rgba(30, 30, 34, 0.94); } }
+  @media (prefers-reduced-transparency: reduce) { .glass { background: #1C1C1E; -webkit-backdrop-filter: none; backdrop-filter: none; } .backdrop { display: none; } }
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
   :focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; border-radius: 6px; }
   .r { font-family: var(--round); font-variant-numeric: tabular-nums; }
@@ -48,14 +73,14 @@
   .bar-top { display: flex; justify-content: space-between; align-items: center; min-height: 34px; }
   .when { color: var(--label-2); font-size: 15px; font-weight: 600; }
   .refresh { display: inline-flex; align-items: center; gap: 6px; color: var(--label-2); font-size: 13px; min-height: 34px; }
-  .refresh .ic { width: 32px; height: 32px; border-radius: 50%; background: var(--card-2); display: grid; place-items: center; color: var(--label); }
+  .refresh .ic { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--label); }
   .refresh svg { width: 16px; height: 16px; }
   .refresh.busy svg { animation: spin 0.9s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   h1 { font: 700 34px/1.1 var(--text); letter-spacing: 0.01em; margin: 2px 0 14px; }
   #warn { color: var(--label-2); font-size: 13px; margin: -6px 0 12px; }
 
-  .card { background: var(--card); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+  .card { border-radius: 22px; padding: 16px 18px; margin-bottom: 14px; }
   .ch { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; margin-bottom: 8px; }
   .ch svg { width: 18px; height: 18px; flex: none; }
   .ch .aside { margin-left: auto; color: var(--label-2); font-weight: 400; font-size: 14px; }
@@ -67,11 +92,12 @@
   .sub { color: var(--label-2); font-size: 15px; }
 
   /* Live activity */
-  .live { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: end; background: linear-gradient(180deg, #0f2a19, #11161a 70%); border: 1px solid rgba(48, 209, 88, 0.25); }
+  .live { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: end; }
+  .live.glass { background: linear-gradient(170deg, rgba(48,209,88,0.26), rgba(48,209,88,0.06) 55%, rgba(255,255,255,0.03)), rgba(22, 30, 26, 0.55); }
   .live .ch { color: var(--live); margin: 0; grid-column: 1 / -1; }
   .pulse { width: 9px; height: 9px; border-radius: 50%; background: var(--live); box-shadow: 0 0 0 0 rgba(48,209,88,0.6); }
   @media (prefers-reduced-motion: no-preference) { .pulse { animation: pulse 2s ease-out infinite; } @keyframes pulse { 70% { box-shadow: 0 0 0 9px rgba(48,209,88,0); } 100% { box-shadow: 0 0 0 0 rgba(48,209,88,0); } } }
-  .live.paused { background: var(--card); border-color: var(--sep); }
+  .live.paused.glass { background: linear-gradient(170deg, rgba(255,159,10,0.22), rgba(255,159,10,0.05) 55%, rgba(255,255,255,0.03)), rgba(32, 28, 22, 0.55); }
   .live.paused .ch { color: var(--warn); } .live.paused .pulse { background: var(--warn); animation: none; }
   .live .timer { font: 600 46px/1 var(--round); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
   .live .right { text-align: right; }
@@ -110,9 +136,10 @@
   .cmp .fill { height: 12px; border-radius: 6px; }
 
   /* Lists */
-  .list { background: var(--card); border-radius: 14px; margin-bottom: 14px; overflow: hidden; }
+  .list { border-radius: 22px; margin-bottom: 14px; overflow: hidden; }
   .li { display: flex; align-items: center; gap: 12px; padding: 11px 16px; min-height: 48px; position: relative; }
-  .li + .li::before { content: ""; position: absolute; top: 0; right: 0; left: 16px; height: 0.5px; background: var(--sep); }
+  .li + .li::before { content: ""; position: absolute; top: 0; right: 0; left: 18px; height: 0.5px; background: rgba(255,255,255,0.12); }
+  .li { padding-left: 18px; padding-right: 18px; }
   .li.icon + .li.icon::before { left: 60px; }
   .li .grow { flex: 1; min-width: 0; }
   .li .t { font-size: 17px; }
@@ -121,16 +148,16 @@
   .li .end .r { font-size: 17px; font-weight: 600; }
   .li .end .s { font-family: var(--round); }
   .li .val { color: var(--label-2); font-family: var(--round); font-variant-numeric: tabular-nums; }
-  .badge { width: 32px; height: 32px; border-radius: 8px; background: var(--card-2); display: grid; place-items: center; font: 700 15px var(--round); flex: none; }
+  .badge { width: 32px; height: 32px; border-radius: 10px; background: rgba(255,255,255,0.12); box-shadow: inset 0 1px 0 rgba(255,255,255,0.18); display: grid; place-items: center; font: 700 15px var(--round); flex: none; }
   .badge.now { background: var(--live); color: #000; }
   .cap { display: inline-block; background: var(--live); color: #000; font-size: 12px; font-weight: 700; border-radius: 6px; padding: 1px 6px; margin-left: 6px; vertical-align: 2px; }
   .ring-ic { display: inline-block; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--label-2); margin-right: 4px; vertical-align: 0; }
   .ring-ic.on { background: var(--label-2); }
 
   /* Segmented control */
-  .seg { display: flex; background: var(--fill); border-radius: 9px; padding: 2px; margin-bottom: 14px; }
-  .seg button { flex: 1; border-radius: 7px; padding: 6px 8px; font-size: 13px; font-weight: 500; min-height: 32px; color: var(--label); }
-  .seg button[aria-pressed="true"] { background: #636366; font-weight: 600; box-shadow: 0 3px 8px rgba(0,0,0,0.25); }
+  .seg { display: flex; border-radius: 999px; padding: 3px; margin-bottom: 14px; }
+  .seg button { flex: 1; border-radius: 999px; position: relative; z-index: 2; padding: 6px 8px; font-size: 13px; font-weight: 500; min-height: 32px; color: var(--label); }
+  .seg button[aria-pressed="true"] { background: rgba(255,255,255,0.20); font-weight: 600; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 3px 10px rgba(0,0,0,0.25); }
 
   /* Heat tiles */
   .heat { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; align-items: stretch; }
@@ -142,7 +169,7 @@
   .cell span { font-size: 12px; opacity: 0.85; }
   .cell.ink { color: #0b1a2e; }
   .cell.thin { outline: 1.5px dashed rgba(255,255,255,0.7); outline-offset: -4px; }
-  .cell.none { background: rgba(118,118,128,0.12); color: var(--label-3); }
+  .cell.none { background: rgba(255,255,255,0.05); box-shadow: inset 0 0 0 0.5px rgba(255,255,255,0.08); color: var(--label-3); }
   .cell.sel { box-shadow: 0 0 0 2px var(--label); }
   .legend { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--label-2); flex-wrap: wrap; }
   .ramp { display: flex; gap: 2px; } .ramp i { width: 18px; height: 8px; border-radius: 4px; display: block; }
@@ -150,7 +177,7 @@
 
   /* Zone tiles */
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 14px; }
-  .tile { background: var(--card); border-radius: 14px; padding: 14px; }
+  .tile { border-radius: 22px; padding: 16px; }
   .tile .zn { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
   .tile .drv { font-size: 14px; color: var(--label-2); margin: 2px 0 10px; }
   .tile .drv b { color: var(--label); font-family: var(--round); }
@@ -172,9 +199,11 @@
   .range .zl { position: absolute; top: 31px; font-size: 12px; color: var(--label-2); transform: translateX(-50%); white-space: nowrap; }
 
   /* Tab bar */
-  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: rgba(22,22,24,0.82); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-top: 0.5px solid var(--sep); padding-bottom: env(safe-area-inset-bottom); }
-  nav.tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
-  nav.tabs button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 0 5px; font-size: 10px; font-weight: 500; color: #8E8E93; min-height: 50px; }
+  nav.tabs { position: fixed; left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 5; padding: 0 14px; pointer-events: none; }
+  nav.tabs .in { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); border-radius: 999px; padding: 4px; pointer-events: auto; }
+  nav.tabs .in.glass { background: linear-gradient(160deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03) 50%, rgba(255,255,255,0.06)), rgba(28, 28, 32, 0.55); }
+  nav.tabs button { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 0 5px; font-size: 10px; font-weight: 600; color: rgba(235,235,245,0.65); min-height: 52px; border-radius: 999px; position: relative; z-index: 2; }
+  nav.tabs button[aria-selected="true"] { background: rgba(255,255,255,0.13); box-shadow: inset 0 1px 0 rgba(255,255,255,0.22); }
   nav.tabs svg { width: 26px; height: 26px; }
   nav.tabs .on-ic { display: none; }
   nav.tabs button[aria-selected="true"] { color: var(--tint); }
@@ -183,22 +212,23 @@
 
   .msg { padding: 40px 8px; text-align: center; color: var(--label-2); }
   .msg h2 { color: var(--label); font-size: 22px; }
-  .btn { background: var(--tint); color: #fff; border-radius: 12px; padding: 14px 22px; font-weight: 600; font-size: 17px; }
+  .btn { background: var(--tint); color: #fff; border-radius: 999px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 6px 18px rgba(10,132,255,0.35); padding: 14px 22px; font-weight: 600; font-size: 17px; }
   .tok label { display: block; font-size: 13px; color: var(--label-2); margin: 18px 16px 7px; }
-  .tok input { width: 100%; font: 17px var(--text); color: var(--label); background: var(--card); border: 0; border-radius: 12px; padding: 14px 16px; }
+  .tok input { width: 100%; font: 17px var(--text); color: var(--label); background: rgba(30,30,34,0.6); border: 0.5px solid rgba(255,255,255,0.2); border-radius: 16px; padding: 14px 16px; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
   .tok .btn { width: 100%; margin-top: 16px; }
   .link { color: var(--tint); font-size: 17px; min-height: 44px; }
-  .skel { background: var(--card); border-radius: 14px; height: 120px; margin-bottom: 14px; }
+  .skel { background: rgba(255,255,255,0.06); border-radius: 22px; height: 120px; margin-bottom: 14px; }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
+<div class="backdrop" aria-hidden="true"></div>
 <div class="wrap">
   <div class="bar-top">
     <span class="when" id="when"></span>
     <button class="refresh" id="refresh" type="button" aria-label="Refresh">
       <span id="updated">Loading</span>
-      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></span>
+      <span class="ic glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></span>
     </button>
   </div>
   <h1 id="title">Today</h1>
@@ -207,7 +237,7 @@
 </div>
 
 <nav class="tabs" aria-label="Sections">
-  <div class="in" role="tablist">
+  <div class="in glass" role="tablist">
     <button type="button" role="tab" data-tab="today" aria-selected="true">
       <svg class="off-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="2"/></svg>
       <svg class="on-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.3"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg>Today</button>
@@ -265,12 +295,12 @@
   function todayView() {
     var t = D.days[D.days.length - 1], live = D.live, ty = typical(), h = '';
     if (live) {
-      h += '<div class="card live' + (live.onBreak ? ' paused' : '') + '"><div class="ch"><span class="pulse"></span>' + (live.onBreak ? 'On break' : 'On shift') + (live.zone ? ' in ' + esc(live.zone) : '') + '<span class="aside">since ' + clock(live.start) + '</span></div>' +
+      h += '<div class="card glass live' + (live.onBreak ? ' paused' : '') + '"><div class="ch"><span class="pulse"></span>' + (live.onBreak ? 'On break' : 'On shift') + (live.zone ? ' in ' + esc(live.zone) : '') + '<span class="aside">since ' + clock(live.start) + '</span></div>' +
         '<div><div class="timer" id="live-timer">' + clockDur(liveHours()) + '</div><div class="sub">online, breaks left out</div></div>' +
         '<div class="right"><span class="r">' + m0(live.net) + '</span><span class="sub">' + m0(live.rate) + '/hr so far</span></div></div>';
     }
 
-    h += '<div class="card"><div class="ch">Your day<span class="aside">Coach ' + (D.coach.on ? 'on' : 'off') + (D.coach.coinFlip ? ' by coin flip' : '') + '</span></div><div class="rings">';
+    h += '<div class="card glass"><div class="ch">Your day<span class="aside">Coach ' + (D.coach.on ? 'on' : 'off') + (D.coach.coinFlip ? ' by coin flip' : '') + '</span></div><div class="rings">';
     h += '<svg viewBox="0 0 148 148" role="img" aria-label="Today compared with a typical day">' +
       ring(65, 'var(--pay)', ty ? t.net / ty.net : 0, 16) + ring(47, 'var(--time)', ty ? t.hours / ty.hours : 0, 16) + ring(29, 'var(--rate)', ty && t.hours ? t.rate / ty.rate : 0, 16) + '</svg><div class="rl">';
     function rr(color, label, val, of) {
@@ -283,11 +313,11 @@
       (t.hours ? ' ' + dlv(t.deliveries) + ' today.' : ' No shift yet today.') + '</div></div>';
 
     if (D.checks.count) {
-      h += '<div class="card"><div class="ch" style="color:var(--warn)">' + ICON.warn + plural(D.checks.count, 'row') + ' in the sheet ' + (D.checks.count === 1 ? 'needs' : 'need') + ' a look</div>' +
+      h += '<div class="card glass"><div class="ch" style="color:var(--warn)">' + ICON.warn + plural(D.checks.count, 'row') + ' in the sheet ' + (D.checks.count === 1 ? 'needs' : 'need') + ' a look</div>' +
         '<div class="sub">' + D.checks.first.map(esc).join('<br><br>') + (D.checks.count > D.checks.first.length ? '<br><br>The Dashboard tab lists the rest.' : '') + '</div></div>';
     }
 
-    h += '<div class="card chart' + (daySel != null ? ' picked' : '') + '"><div class="ch" style="color:var(--pay)">' + ICON.pay + 'Net pay<span class="aside">Last 14 days</span></div><div class="readout">' + readoutHtml() + '</div>' + barChart() + '</div>';
+    h += '<div class="card glass chart' + (daySel != null ? ' picked' : '') + '"><div class="ch" style="color:var(--pay)">' + ICON.pay + 'Net pay<span class="aside">Last 14 days</span></div><div class="readout">' + readoutHtml() + '</div>' + barChart() + '</div>';
 
     var a = D.thisWeek, b = D.lastWeek;
     if (a.hours || b.hours) {
@@ -295,13 +325,13 @@
       var say = !a.hours ? 'No shifts in the last 7 days yet.' : !b.hours ? 'Nothing to compare with yet: no shifts the week before.' :
         Math.abs(d) < 0.5 ? 'You are making about the same per hour as the week before.' :
         'You are making ' + m2(Math.abs(d)) + (d > 0 ? ' more' : ' less') + ' an hour than the week before.';
-      h += '<div class="card"><div class="ch" style="color:var(--rate)">' + ICON.rate + 'Per hour<span class="aside">This week</span></div><div style="font-size:17px;font-weight:600">' + say + '</div><div class="cmp">' +
+      h += '<div class="card glass"><div class="ch" style="color:var(--rate)">' + ICON.rate + 'Per hour<span class="aside">This week</span></div><div style="font-size:17px;font-weight:600">' + say + '</div><div class="cmp">' +
         '<div><div class="row1"><span>Last 7 days, ' + hm(a.hours) + ', ' + m0(a.net) + ' net</span><span class="r">' + m2(a.rate) + '</span></div><div class="track"><div class="fill" style="width:' + (100 * Math.max(0, a.rate) / mx).toFixed(1) + '%;background:var(--rate)"></div></div></div>' +
         '<div><div class="row1"><span>The 7 days before, ' + hm(b.hours) + ', ' + m0(b.net) + ' net</span><span class="r">' + m2(b.rate) + '</span></div><div class="track"><div class="fill" style="width:' + (100 * Math.max(0, b.rate) / mx).toFixed(1) + '%;background:var(--base)"></div></div></div></div></div>';
     }
 
     var A = D.all;
-    h += '<div class="sec">All time</div><div class="list">' +
+    h += '<div class="sec">All time</div><div class="list glass">' +
       li('Net per online hour', m2(A.rate) + '/hr') + li('Net pay', m2(A.net)) + li('Gross pay', m2(A.gross)) + li('Gas and wear', m2(A.cost)) +
       li('Online', hm(A.hours)) + li('Deliveries', A.deliveries) + li('Offers taken', A.acceptPct == null ? 'None yet' : A.acceptPct + '% of ' + A.offers) + '</div>';
     h += '<div style="text-align:center"><button type="button" class="link" id="change-token">Use a different token</button></div>';
@@ -359,13 +389,13 @@
     });
     var thisWeek = weekOf(D.today).toDateString();
     if (L) {
-      h += '<div class="sec">Right now</div><div class="list"><div class="li icon"><span class="badge now">' + esc((L.zone || '•').charAt(0)) + '</span><div class="grow"><div class="t">' + (L.onBreak ? 'On break' : 'On shift') + '<span class="cap">Live</span></div>' +
+      h += '<div class="sec">Right now</div><div class="list glass"><div class="li icon"><span class="badge now">' + esc((L.zone || '•').charAt(0)) + '</span><div class="grow"><div class="t">' + (L.onBreak ? 'On break' : 'On shift') + '<span class="cap">Live</span></div>' +
         '<div class="s">Since ' + clock(L.start) + (L.zone ? ' in ' + esc(L.zone) : '') + ', ' + dlv(L.deliveries) + '</div></div>' +
         '<div class="end"><div class="r">' + m2(L.net) + '</div><div class="s">' + m2(L.rate) + '/hr</div></div></div></div>';
     }
     groups.forEach(function (g) {
       var label = g.start.toDateString() === thisWeek ? 'This week' : 'Week of ' + g.start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-      h += '<div class="sec"><span>' + label + '</span><span>' + m0(g.net) + ' net in ' + hm(g.hours) + '</span></div><div class="list">';
+      h += '<div class="sec"><span>' + label + '</span><span>' + m0(g.net) + ' net in ' + hm(g.hours) + '</span></div><div class="list glass">';
       g.list.forEach(function (s) {
         var z = s.zones.length ? s.zones.join(', then ') : '';
         h += '<div class="li icon"><span class="badge" aria-hidden="true">' + esc((z || '•').charAt(0)) + '</span><div class="grow"><div class="t">' + esc(dayName(s.day)) + '</div>' +
@@ -383,7 +413,7 @@
   function timesView() {
     var zones = D.zones, h = '';
     if (zones.length > 1) {
-      h += '<div class="seg" role="group" aria-label="Zone"><button type="button" data-zone="" aria-pressed="' + (zoneSel === '') + '">All zones</button>' +
+      h += '<div class="seg glass" role="group" aria-label="Zone"><button type="button" data-zone="" aria-pressed="' + (zoneSel === '') + '">All zones</button>' +
         zones.map(function (z) { return '<button type="button" data-zone="' + esc(z.name) + '" aria-pressed="' + (zoneSel === z.name) + '">' + esc(z.name) + '</button>'; }).join('') + '</div>';
     }
     var zone = zones.filter(function (z) { return z.name === zoneSel; })[0];
@@ -393,7 +423,7 @@
     var lo = Math.min.apply(null, shown), hi = Math.max.apply(null, shown);
     function bin(v) { return hi - lo < 0.01 ? 3 : 1 + Math.min(4, Math.floor(5 * (v - lo) / (hi - lo))); }
     var anyThin = false;
-    h += '<div class="card"><div class="ch" style="color:var(--rate)">' + ICON.rate + 'Net per hour by time slot</div>' +
+    h += '<div class="card glass"><div class="ch" style="color:var(--rate)">' + ICON.rate + 'Net per hour by time slot</div>' +
       '<div class="sub" style="margin-bottom:12px">The bar the coach measures each offer against.</div>' +
       '<div class="heat"><div></div><div class="hd">Mon to Thu</div><div class="hd">Fri to Sun</div>';
     SLOTS.forEach(function (sl) {
@@ -403,7 +433,7 @@
         if (!x || x.hours < 1) { h += '<button type="button" class="cell none' + sel + '" data-cell="' + k + '"><span>' + (x ? hm(x.hours) + ', too little' : 'No time yet') + '</span></button>'; return; }
         var n = bin(x.rate), thin = x.hours < D.minSlotHours;
         anyThin = anyThin || thin;
-        h += '<button type="button" class="cell' + (n >= 4 ? ' ink' : '') + (thin ? ' thin' : '') + sel + '" data-cell="' + k + '" style="background:var(--heat-' + n + ')" aria-label="' + esc(w + ' ' + sl[0]) + ': ' + m2(x.rate) + ' an hour over ' + hm(x.hours) + '">' +
+        h += '<button type="button" class="cell' + (n >= 3 ? ' ink' : '') + (thin ? ' thin' : '') + sel + '" data-cell="' + k + '" style="background:var(--heat-' + n + ')" aria-label="' + esc(w + ' ' + sl[0]) + ': ' + m2(x.rate) + ' an hour over ' + hm(x.hours) + '">' +
           '<b>' + m2(x.rate) + '</b><span>' + hm(x.hours) + '</span></button>';
       });
     });
@@ -415,7 +445,7 @@
     if (zones.length) {
       h += '<div class="sec">Zones</div><div class="tiles">';
       zones.forEach(function (z) {
-        h += '<div class="tile"><div class="zn">' + esc(z.name) + '</div><div class="big">' + (z.hours > 0 ? m2(z.rate) : '–') + '<small>/hr</small></div>' +
+        h += '<div class="tile glass"><div class="zn">' + esc(z.name) + '</div><div class="big">' + (z.hours > 0 ? m2(z.rate) : '–') + '<small>/hr</small></div>' +
           '<div class="drv">' + (z.drive ? 'With the drive <b>' + (z.rateWithDrive4h == null ? '–' : m2(z.rateWithDrive4h)) + '</b>' : 'No drive from home') + '</div><dl>' +
           '<dt>Online</dt><dd>' + hm(z.hours) + '</dd><dt>Deliveries</dt><dd>' + z.deliveries + '</dd>' +
           '<dt>Offers per hour</dt><dd>' + (z.offersPerHour == null ? '–' : z.offersPerHour) + '</dd><dt>Offers taken</dt><dd>' + (z.acceptPct == null ? '–' : z.acceptPct + '%') + '</dd>' +
@@ -426,7 +456,7 @@
     }
 
     var R = D.restaurants;
-    h += '<div class="sec">Kitchens</div><div class="list">';
+    h += '<div class="sec">Kitchens</div><div class="list glass">';
     if (!R.length) h += '<div class="li"><span class="s">Shows up once you have delivered from the same place twice.</span></div>';
     else {
       var mx = Math.max.apply(null, R.map(function (r) { return Math.abs(r.extra); }).concat([5]));
@@ -443,7 +473,7 @@
   /* ---------- Experiment ---------- */
   function proofView() {
     var P = D.proof, h = '';
-    h += '<div class="card"><div class="ch" style="color:var(--rate)">' + ICON.flask + 'Is the coach helping?</div><div class="verdict">' + esc(P.headline) + '</div><div class="sub">' + esc(P.detail) + '</div><div class="cmp" style="margin-top:16px">';
+    h += '<div class="card glass"><div class="ch" style="color:var(--rate)">' + ICON.flask + 'Is the coach helping?</div><div class="verdict">' + esc(P.headline) + '</div><div class="sub">' + esc(P.detail) + '</div><div class="cmp" style="margin-top:16px">';
     var mx = Math.max(P.off.rate, P.on.rate, 1);
     [['Coach on', P.on, 'var(--rate)'], ['Coach off', P.off, 'var(--base)']].forEach(function (g) {
       h += '<div><div class="row1"><span>' + g[0] + ', ' + hm(g[1].hours) + '</span><span class="r">' + (g[1].hours > 0 ? m2(g[1].rate) + '/hr' : 'No time yet') + '</span></div>' +
@@ -451,7 +481,7 @@
     });
     h += '</div></div><p class="foot">' + (P.since ? 'Counting dash days since ' + esc(dayName(P.since)) + '. ' : '') + 'A coin flip turns the coach on or off for each dash day, so both sides share the same weather and holidays.</p>';
 
-    h += '<div class="card"><div class="ch" style="color:var(--rate)">' + ICON.rate + 'Lift, matched by time slot</div>';
+    h += '<div class="card glass"><div class="ch" style="color:var(--rate)">' + ICON.rate + 'Lift, matched by time slot</div>';
     if (P.lift == null) h += '<div class="sub">Needs at least an hour in the same time slot with the coach off and with it on.</div></div>';
     else {
       h += '<div class="big">' + (P.lift >= 0 ? '+' : '−') + m2(Math.abs(P.lift)) + '<small>/hr</small></div><div class="sub">Coach-on hours against coach-off hours in the same time slots, ' + hm(P.liftHours) + ' matched.</div>';
@@ -461,7 +491,7 @@
         h += '<div class="range" role="img" aria-label="Likely range ' + m2(P.lo) + ' to ' + m2(P.hi) + ' an hour"><div class="axis"></div>' +
           '<div class="span" style="left:' + pos(P.lo) + ';width:calc(' + pos(P.hi) + ' - ' + pos(P.lo) + ')"></div>' +
           '<div class="zero" style="left:' + pos(0) + '"></div><div class="zl" style="left:' + pos(0) + '">no change</div><div class="pt" style="left:' + pos(P.lift) + '"></div></div></div>';
-        h += '<div class="list">' + li('Likely range', (P.lo >= 0 ? '+' : '') + m2(P.lo) + ' to ' + (P.hi >= 0 ? '+' : '') + m2(P.hi)) + (P.luck != null ? li('Luck check', esc(P.luck)) : '') + '</div>';
+        h += '<div class="list glass">' + li('Likely range', (P.lo >= 0 ? '+' : '') + m2(P.lo) + ' to ' + (P.hi >= 0 ? '+' : '') + m2(P.hi)) + (P.luck != null ? li('Luck check', esc(P.luck)) : '') + '</div>';
         h += '<p class="foot">The white mark is your lift so far. The blue bar is the 90% likely range from resampling your days; while it covers "no change", the gap could be luck.' +
           (P.luck != null ? ' Luck check: how often re-flipping the coins on paper gives a gap this big when the coach makes no difference. Under 5% means it is unlikely to be luck.' : '') + '</p>';
       } else h += '</div>';
@@ -528,7 +558,7 @@
     D = null;
     document.getElementById('updated').textContent = '';
     document.getElementById('title').textContent = wrong ? 'Try another token' : 'Welcome';
-    view.innerHTML = '<form class="tok" id="tok"><div class="card"><div class="sub">' + (wrong ? 'That token did not work. ' : '') +
+    view.innerHTML = '<form class="tok" id="tok"><div class="card glass"><div class="sub">' + (wrong ? 'That token did not work. ' : '') +
       'Your token is in the Settings tab of your Dash Ledger sheet, the same one your Shortcuts use. It stays on this phone.</div></div>' +
       '<label for="tok-in">Token</label><input id="tok-in" autocomplete="off" autocapitalize="off" spellcheck="false" required>' +
       '<button class="btn" type="submit">Show my numbers</button></form>';
