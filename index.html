@@ -580,11 +580,46 @@
   function sendNotes() {
     var L; try { L = JSON.parse(localStorage.getItem(NOTES) || '[]'); } catch (e) { return; }
     if (!L.length || !token) return;
-    fetch(API + '?action=appdiag&token=' + encodeURIComponent(token) + '&d=' + encodeURIComponent(JSON.stringify(L)), { cache: 'no-store', credentials: 'omit' })
-      .then(function (r) { return r.json(); })
-      .then(function (d) { if (d.ok) try { localStorage.removeItem(NOTES); } catch (e) {} })
-      .catch(function () {});
+    getJSON(API + '?action=appdiag&token=' + encodeURIComponent(token) + '&d=' + encodeURIComponent(JSON.stringify(L)), { ctl: null })
+      .then(function (r) { if (r.d.ok) try { localStorage.removeItem(NOTES); } catch (e) {} }, function () {});
   }
+
+  // Load the data as a script: name({...}). Some iPhones' home screen apps refuse the normal request
+  // to Google's script server but allow this, because pages load scripts from other sites all the time.
+  function viaScript(url, ms) {
+    return new Promise(function (resolve, reject) {
+      var name = 'dl_cb_' + Date.now().toString(36) + Math.floor(Math.random() * 1e6), tag = document.createElement('script'), over = false;
+      function end() { over = true; clearTimeout(timer); try { delete window[name]; } catch (e) { window[name] = undefined; } if (tag.parentNode) tag.parentNode.removeChild(tag); }
+      var timer = setTimeout(function () { if (!over) { end(); reject(new Error('no answer in ' + Math.round(ms / 1000) + ' s')); } }, ms);
+      window[name] = function (d) { if (!over) { end(); resolve(d); } };
+      tag.onerror = function () { if (!over) { end(); reject(new Error('could not load')); } };
+      tag.src = url + '&callback=' + name;
+      document.head.appendChild(tag);
+    });
+  }
+  // The normal request first; if it is refused or stalls, the script way. Resolves to { d, via }.
+  function getJSON(url, me) {
+    var timer;
+    return new Promise(function (resolve, reject) {
+      timer = setTimeout(function () { if (me.ctl) me.ctl.abort(); reject(new Error('no answer in 30 s')); }, 30000);
+      fetch(url, me.ctl ? { signal: me.ctl.signal } : {})
+        .then(function (r) { return r.text().then(function (txt) { return { status: r.status, url: r.url, txt: txt }; }); })
+        .then(resolve, reject);
+    }).then(function (res) {
+      clearTimeout(timer);
+      try { return { d: JSON.parse(res.txt), via: 'normal' }; } catch (e) {
+        var x = new Error('HTTP ' + res.status + ' from ' + String(res.url).split('?')[0].replace(/^https:\/\//, '') + ': ' + res.txt.replace(/\s+/g, ' ').slice(0, 120));
+        x.notData = true; throw x;
+      }
+    }, function (err) {
+      clearTimeout(timer);
+      if (me.dropped) throw err;
+      var first = (err && err.name || 'Error') + ': ' + (err && err.message || '');
+      return viaScript(url, 45000).then(function (d) { return { d: d, via: 'script, normal request said ' + first }; },
+        function (e2) { throw new Error('normal request: ' + first + '; script way: ' + e2.message); });
+    });
+  }
+
   var loading = null, lastFailed = false;   // loading = the request in flight: {ctl, t0, dropped}
   function load(attempt) {
     attempt = attempt || 1;
@@ -592,43 +627,30 @@
     if (window.PREVIEW_DATA) { show(window.PREVIEW_DATA); return; }
     if (!token) { askToken(false); return; }
     if (loading) return;
-    var me = loading = { ctl: window.AbortController ? new AbortController() : null, t0: Date.now(), dropped: false, timedOut: false };
+    var me = loading = { ctl: window.AbortController ? new AbortController() : null, t0: Date.now(), dropped: false };
     btn.classList.add('busy'); document.getElementById('updated').textContent = 'Updating';
-    var timer = setTimeout(function () { me.timedOut = true; if (me.ctl) me.ctl.abort(); }, 90000);
-    var opts = { cache: 'no-store', credentials: 'omit', redirect: 'follow' };
-    if (me.ctl) opts.signal = me.ctl.signal;
-    function done() { clearTimeout(timer); if (loading === me) loading = null; btn.classList.remove('busy'); }
-    fetch(API + '?action=app&token=' + encodeURIComponent(token) + '&_=' + Date.now(), opts)
-      .then(function (r) { return r.text().then(function (txt) { return { status: r.status, url: r.url, txt: txt }; }); })
-      .then(function (res) {
-        done();
-        var d;
-        try { d = JSON.parse(res.txt); } catch (e) {
-          note('Not data, HTTP ' + res.status + ' from ' + String(res.url).split('?')[0].replace(/^https:\/\//, '') + ' after ' + Math.round((Date.now() - me.t0) / 1000) + ' s, try ' + attempt + ': ' + res.txt.replace(/\s+/g, ' ').slice(0, 160));
-          fail('Could not read your sheet', 'Your sheet sent something unexpected.',
-            'HTTP ' + res.status + ' from ' + String(res.url).split('?')[0].replace(/^https:\/\//, '') + ': ' + res.txt.replace(/\s+/g, ' ').slice(0, 90));
-          return;
-        }
-        if (!d.ok && d.error === 'token') { askToken(true); return; }
-        if (!d.ok) { fail('Your sheet had a problem', 'It is noted in the Errors tab of your sheet.', d.error); return; }
-        try { localStorage.setItem(CACHE, res.txt); } catch (e) {}
-        var took = Date.now() - me.t0;
-        if (took > 20000 || attempt > 1) note('Got through on try ' + attempt + ' after ' + Math.round(took / 1000) + ' s; the sheet took ' + Math.round((d.ms || 0) / 1000) + ' s');
-        lastFailed = false;
-        sendNotes();
-        document.getElementById('warn').hidden = true;
-        show(d);
-      }, function (err) {
-        done();
-        note((me.dropped ? 'Dropped after the app came back, ' : me.timedOut ? 'No answer in 90 s, ' : (err && err.name || 'Error') + ': ' + (err && err.message || '') + ', ') +
-          Math.round((Date.now() - me.t0) / 1000) + ' s, try ' + attempt + (navigator.onLine === false ? ', phone says offline' : '') + ', ' + (document.visibilityState || ''));
-        // iOS drops requests when the app goes to the background: start again quietly, once.
-        if (me.dropped || (!me.timedOut && attempt < 2)) { setTimeout(function () { load(attempt + 1); }, me.dropped ? 0 : 2500); return; }
-        var secs = Math.round((Date.now() - me.t0) / 1000);
-        fail('Could not reach your sheet', me.timedOut ? 'Your sheet took too long to answer.' : 'Check your signal, then tap the refresh arrow.',
-          (me.timedOut ? 'No answer in ' : (err && err.name || 'Error') + ': ' + (err && err.message || '') + ' after ') + secs + ' s, try ' + attempt +
-          ', ' + WHERE + (navigator.onLine === false ? ', phone says offline' : ''));
-      });
+    function done() { if (loading === me) loading = null; btn.classList.remove('busy'); }
+    function secs() { return Math.round((Date.now() - me.t0) / 1000); }
+    getJSON(API + '?action=app&token=' + encodeURIComponent(token) + '&_=' + Date.now(), me).then(function (res) {
+      done();
+      var d = res.d;
+      if (!d.ok && d.error === 'token') { askToken(true); return; }
+      if (!d.ok) { fail('Your sheet had a problem', 'It is noted in the Errors tab of your sheet.', d.error); return; }
+      try { localStorage.setItem(CACHE, JSON.stringify(d)); } catch (e) {}
+      if (res.via !== 'normal' || attempt > 1 || secs() > 20) note('Got through the ' + res.via + ', try ' + attempt + ', ' + secs() + ' s; the sheet took ' + Math.round((d.ms || 0) / 1000) + ' s');
+      lastFailed = false;
+      sendNotes();
+      document.getElementById('warn').hidden = true;
+      show(d);
+    }, function (err) {
+      done();
+      var what = (err && err.message) || String(err);
+      note((me.dropped ? 'Dropped after the app came back: ' : '') + what + ', ' + secs() + ' s, try ' + attempt + (navigator.onLine === false ? ', phone says offline' : '') + ', ' + (document.visibilityState || ''));
+      if (err && err.notData) { fail('Could not read your sheet', 'Your sheet sent something unexpected.', what); return; }
+      // iOS drops requests when the app goes to the background: start again quietly, once.
+      if (me.dropped || attempt < 2) { setTimeout(function () { load(attempt + 1); }, me.dropped ? 0 : 2500); return; }
+      fail('Could not reach your sheet', 'Check your signal, then tap the refresh arrow.', what + ' after ' + secs() + ' s, try ' + attempt + ', ' + WHERE + (navigator.onLine === false ? ', phone says offline' : ''));
+    });
   }
   document.getElementById('refresh').addEventListener('click', function () { load(); });
   view.addEventListener('click', function (e) {
