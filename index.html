@@ -389,6 +389,16 @@
     });
     if (r.omitted) h += '<p class="foot">' + plural(r.omitted, 'order') + ' not ranked (for example, shared time or missing data).</p>';
     if (r.belowCount) h += '<p class="foot">Compared with your shift average, not a prediction of what skipping would have earned.</p>';
+    if (r.timed) {
+      h += '<div class="ch">Biggest timing misses</div>';
+      if (!r.missCount) h += '<p class="foot">No estimate missed by 5 minutes or more.</p>';
+      else (r.misses || []).forEach(function (o) {
+        h += '<div class="li"><div class="grow"><div class="t">' + esc(o.name) + '</div><div class="s">' +
+          esc(o.estimated) + ' min estimated &middot; ' + esc(o.actual) + ' min actual</div></div>' +
+          '<div class="end"><div class="r">' + esc(Math.abs(o.delta)) + ' min ' +
+          (o.delta > 0 ? 'slower' : 'faster') + '</div></div></div>';
+      });
+    }
     return h + '</div>';
   }
 
