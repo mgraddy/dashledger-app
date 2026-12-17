@@ -373,6 +373,25 @@
     return '<circle cx="74" cy="74" r="' + r + '" stroke="' + color + '" stroke-opacity="0.22" stroke-width="' + w + '"/>' +
       (f > 0 ? '<circle class="arc" cx="74" cy="74" r="' + r + '" stroke="' + color + '" stroke-width="' + w + '" stroke-dasharray="' + c.toFixed(2) + '" data-off="' + off + '" stroke-dashoffset="' + (firstPaint ? c.toFixed(2) : off) + '"/>' : '');
   }
+  function lastShiftReviewCard() {
+    var r = D.lastShiftReview;
+    if (!r || D.live) return '';
+    var date = new Date(r.end).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    var h = '<div class="card glass"><div class="ch">Last shift review<span class="aside">' + esc(date) + '</span></div>';
+    h += '<div class="sub">' + m2(r.net) + ' net &middot; ' + m2(r.rate) + '/online hr &middot; ' +
+      plural(r.n, 'order') + ' reviewed</div>';
+    if (!r.n) h += '<p class="foot">No individually timed orders with recorded mileage and net pay.</p>';
+    else if (!r.belowCount) h += '<p class="foot">No individually timed orders below your shift rate.</p>';
+    else r.below.forEach(function (o) {
+      h += '<div class="li"><div class="grow"><div class="t">' + esc(o.name) + '</div><div class="s">' +
+        esc(o.why) + '</div></div><div class="end"><div class="r">' + m2(o.rate) + '/hr</div><div class="s">' +
+        m2(o.gap) + ' below pace</div></div></div>';
+    });
+    if (r.omitted) h += '<p class="foot">' + plural(r.omitted, 'order') + ' not ranked (for example, shared time or missing data).</p>';
+    if (r.belowCount) h += '<p class="foot">Compared with your shift average, not a prediction of what skipping would have earned.</p>';
+    return h + '</div>';
+  }
+
   function todayView() {
     var t = D.days[D.days.length - 1], live = D.live, ty = typical(), h = '';
     if (live) {
@@ -396,6 +415,7 @@
         kv('Deliveries', t.deliveries) + kv('Net per delivery', t.deliveries ? m2(t.net / t.deliveries) : '–') +
         (ty ? kv('Typical day', m0(ty.net) + ' in ' + hm(ty.hours)) : '') + '</dl>') + '</div>';
 
+    h += lastShiftReviewCard();
     h += nextDashCard();
 
     if (D.checks.count) {
@@ -874,11 +894,15 @@
       document.head.appendChild(tag);
     });
   }
-  // The normal request first; if it is refused or stalls, the script way. Resolves to { d, via }.
+  // The normal request first (8 s timeout); if it is refused or stalls, fall back to the script way and remember that for this session.
+  var preferScript = false;
   function getJSON(url, me) {
+    if (preferScript) {
+      return viaScript(url, 30000).then(function (d) { return { d: d, via: 'script (remembered)' }; });
+    }
     var timer;
     return new Promise(function (resolve, reject) {
-      timer = setTimeout(function () { if (me.ctl) me.ctl.abort(); reject(new Error('no answer in 30 s')); }, 30000);
+      timer = setTimeout(function () { if (me.ctl) me.ctl.abort(); reject(new Error('no answer in 8 s')); }, 8000);
       fetch(url, me.ctl ? { signal: me.ctl.signal } : {})
         .then(function (r) { return r.text().then(function (txt) { return { status: r.status, url: r.url, txt: txt }; }); })
         .then(resolve, reject);
@@ -892,7 +916,7 @@
       clearTimeout(timer);
       if (me.dropped) throw err;
       var first = (err && err.name || 'Error') + ': ' + (err && err.message || '');
-      return viaScript(url, 45000).then(function (d) { return { d: d, via: 'script, normal request said ' + first }; },
+      return viaScript(url, 30000).then(function (d) { preferScript = true; return { d: d, via: 'script, normal request said ' + first }; },
         function (e2) { throw new Error('normal request: ' + first + '; script way: ' + e2.message); });
     });
   }
