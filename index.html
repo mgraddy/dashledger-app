@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f5f2eb">
+<meta name="theme-color" content="#e9ece2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -16,7 +16,7 @@
 <style>
   :root {
     color-scheme: light;
-    --bg:#f5f2eb; --card:#fffdf8; --card-2:#ede9df; --sep:#d9d6ca;
+    --bg:#e9ece2; --card:#fffdf8; --card-2:#ede9df; --sep:#d9d6ca;
     --label:#202c25; --label-2:#536056; --label-3:#626e64; --tint:#245d48;
     --pay:#28664e; --time:#9c4a28; --rate:#325e8a; --base:#747b75;
     --live:#2a684e; --plan:#78502e; --warn:#8e4925;
@@ -197,6 +197,46 @@
   }
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 
+
+  /* Tonal contrast for the three questions below the earnings summary. */
+  body{background:radial-gradient(ellipse at 10% 0,#f0ead8 0,transparent 32rem),var(--bg)}
+  .chart.card{background:#eef3ea;border-color:#c6d4c8}
+  .pace.card{background:#e6edf3;border-color:#c3d0dd}
+  .pace .track{background:#d2dce4}
+  .suggestion{background:#f6e6d0;border-color:#dec4a3;box-shadow:inset 3px 0 #b97542}
+  .review.card{padding:16px;background:#e3eee6;border:1px solid #c1d5c8;border-radius:16px}
+  .review .ch{color:#225540}
+  .review .ch .aside{border:1px solid #b4cbbd;background:#eff6ef;border-radius:999px;color:#345c49;padding:3px 7px;white-space:nowrap}
+  .review-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:9px 0 10px;border-bottom:1px solid #bed3c4}
+  .review-metrics b{display:block;font-size:clamp(14px,3.7vw,19px);line-height:1.13;letter-spacing:-.035em;overflow-wrap:anywhere}
+  .review-metrics small{display:block;font-size:10px;font-weight:650;color:#3e6350;margin-top:4px}
+  .review .foot{margin:9px 0 0;color:#425e4e}
+  .review .li:first-of-type{margin-top:3px}
+  .review .review-heading{margin-top:12px;padding-top:9px;border-color:#bed3c4}
+  .all-time{background:#eae8dc;border-color:#cfccbb}
+  nav.tabs{background:#214638;border-color:#2e5c49}
+  nav.tabs button,.rail-note{color:#d4e3d8}
+  nav.tabs button[aria-selected=true]{background:#d8e9d8;color:#193e2b}
+  nav.tabs button:active{background:#bcd7c5;color:#193e2b}
+  nav.tabs button:focus-visible{outline-color:#e2ebd7;outline-offset:0}
+  .rail-title,.rail-kicker{color:#f2ecdc}
+  .rail-note{border-color:#618274}
+  @media(prefers-reduced-motion:no-preference){
+    .view-enter>.card,.view-enter>.dashboard-grid,.view-enter>.list,.view-enter>.seg{animation:panel-arrive .28s cubic-bezier(.2,.7,.2,1) both}
+    .view-enter>.dashboard-grid{animation-delay:.04s}
+    .view-enter .chart .bar{transform-box:fill-box;transform-origin:center bottom;animation:bar-arrive .46s cubic-bezier(.15,.7,.25,1) both}
+    .view-enter .chart .bar.loss{transform-origin:center top}
+    .view-enter .cmp .fill{transform-origin:left center;animation:pace-arrive .42s cubic-bezier(.15,.7,.25,1) both}
+    .view-enter .hero .route-guide{stroke-dasharray:180;stroke-dashoffset:0;animation:route-arrive .6s ease-out both}
+    nav.tabs button{transition:background-color .15s,color .15s,transform .16s}
+    nav.tabs button:active{transform:scale(.965)}
+    @keyframes panel-arrive{from{opacity:.85;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes bar-arrive{from{transform:scaleY(.16)}to{transform:scaleY(1)}}
+    @keyframes pace-arrive{from{transform:scaleX(.45)}to{transform:scaleX(1)}}
+    @keyframes route-arrive{from{stroke-dashoffset:180;opacity:.28}to{stroke-dashoffset:0;opacity:1}}
+  }
+  @media(max-width:360px){.review.card{padding:14px}}
+
 </style>
 </head>
 <body>
@@ -275,10 +315,9 @@
     var r = D.lastShiftReview;
     if (!r || D.live) return '';
     var date = new Date(r.end).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    var h = '<div class="card review"><div class="ch">Last shift review<span class="aside">' + esc(date) + '</span></div>';
-    h += '<div class="sub">' + m2(r.net) + ' net &middot; ' + m2(r.rate) + '/online hr &middot; ' +
-      plural(r.n, 'order') + ' reviewed</div>';
-    if (!r.n) h += '<p class="foot">No individually timed orders with recorded mileage and net pay.</p>';
+    var h = '<div class="card review"><div class="ch">' + ICON.cal + 'Last shift review<span class="aside">' + esc(date) + '</span></div>';
+    h += '<div class="review-metrics"><div><b class="r">' + m2(r.net) + '</b><small>Net pay</small></div><div><b class="r">' + m2(r.rate) + '</b><small>Net per hour</small></div><div><b class="r">' + r.n + '</b><small>Orders reviewed</small></div></div>';
+    if (!r.n) h += '<p class="foot">No orders had enough timing and cost data to rank.</p>';
     else if (!r.belowCount) h += '<p class="foot">No individually timed orders below your shift rate.</p>';
     else r.below.forEach(function (o) {
       h += '<div class="li"><div class="grow"><div class="t">' + esc(o.name) + '</div><div class="s">' +
@@ -309,7 +348,7 @@
       '<div class="stamp"><span class="r" id="live-timer">' + clockDur(liveHours()) + '</span> online &middot; since ' + clock(live.start) + '</div>' +
       '<div class="stamp shift-rate r">' + m2(live.rate) + '/hr</div></section>' : '';
 
-    h += '<div ' + xAttrs('day', 'card hero') + ' aria-label="Net pay today ' + m2(t.net) + ', online ' + hm(t.hours) + ', ' + dlv(t.deliveries) + '. Tap for details."><svg class="route" aria-hidden="true" viewBox="0 0 210 136" fill="none"><path d="M19 124C20 88 116 120 109 83S139 34 183 32M57 134C67 107 147 122 145 83S172 47 210 50M5 91C6 62 74 88 77 51S111 14 181 4" stroke="#618374" stroke-width="1"/><path d="M59 120C77 107 114 106 110 87S130 43 182 32" stroke="#c0d2aa" stroke-width="2" stroke-dasharray="3 6" stroke-linecap="round"/><circle cx="59" cy="120" r="4" fill="#e6d1ad"/><circle cx="182" cy="32" r="7" fill="#e6d1ad"/><circle cx="182" cy="32" r="2.6" fill="#183d30"/></svg>' +
+    h += '<div ' + xAttrs('day', 'card hero') + ' aria-label="Net pay today ' + m2(t.net) + ', online ' + hm(t.hours) + ', ' + dlv(t.deliveries) + '. Tap for details."><svg class="route" aria-hidden="true" viewBox="0 0 210 136" fill="none"><path d="M19 124C20 88 116 120 109 83S139 34 183 32M57 134C67 107 147 122 145 83S172 47 210 50M5 91C6 62 74 88 77 51S111 14 181 4" stroke="#618374" stroke-width="1"/><path class="route-guide" d="M59 120C77 107 114 106 110 87S130 43 182 32" stroke="#c0d2aa" stroke-width="2" stroke-linecap="round"/><circle cx="59" cy="120" r="4" fill="#e6d1ad"/><circle cx="182" cy="32" r="7" fill="#e6d1ad"/><circle cx="182" cy="32" r="2.6" fill="#183d30"/></svg>' +
       '<div class="hero-content"><div class="ch"><span class="eyebrow">Net pay today</span><span class="coach-tag">Coach ' + (D.coach.on ? 'on' : 'off') + (D.coach.coinFlip ? ' &middot; coin flip' : '') + '</span>' + CHEV + '</div>' +
       '<strong class="amount r">' + m2(t.net) + '</strong><p class="hero-foot">' + (ty ? 'Typical day: ' + m0(ty.net) + ' net' : 'After driving costs') + '</p>' +
       '<div class="hero-metrics"><div><small>Online time</small><b class="r">' + hm(t.hours) + '</b></div><div><small>Net per hour</small><b class="r">' +
@@ -333,7 +372,7 @@
       var say = !a.hours ? 'No shifts in the last 7 days yet.' : !b.hours ? 'Nothing to compare with yet: no shifts the week before.' :
         Math.abs(d) < 0.5 ? 'You are making about the same per hour as the week before.' :
         'You are making ' + m2(Math.abs(d)) + (d > 0 ? ' more' : ' less') + ' an hour than the week before.';
-      h += '<div ' + xAttrs('week', 'card glass') + '><div class="ch" style="color:var(--rate)">' + ICON.rate + 'Per hour<span class="aside">This week</span>' + CHEV + '</div><div style="font-size:17px;font-weight:600">' + say + '</div><div class="cmp">' +
+      h += '<div ' + xAttrs('week', 'card pace') + '><div class="ch" style="color:var(--rate)">' + ICON.rate + 'Per hour<span class="aside">This week</span>' + CHEV + '</div><div style="font-size:17px;font-weight:600">' + say + '</div><div class="cmp">' +
         '<div><div class="row1"><span>Last 7 days, ' + hm(a.hours) + ', ' + m0(a.net) + ' net</span><span class="r">' + m2(a.rate) + '</span></div><div class="track"><div class="fill" style="width:' + (100 * Math.max(0, a.rate) / mx).toFixed(1) + '%;background:var(--rate)"></div></div></div>' +
         '<div><div class="row1"><span>The 7 days before, ' + hm(b.hours) + ', ' + m0(b.net) + ' net</span><span class="r">' + m2(b.rate) + '</span></div><div class="track"><div class="fill" style="width:' + (100 * Math.max(0, b.rate) / mx).toFixed(1) + '%;background:var(--base)"></div></div></div></div>' +
         xPart('<div class="kv3"><span></span><span class="hd">Last 7 days</span><span class="hd">Before</span>' +
@@ -344,7 +383,7 @@
 
     h += '</div><aside class="dashboard-aside" aria-label="Planning and totals">' + next + review;
     var A = D.all;
-    h += '<div class="sec">All time</div><div class="list glass">' +
+    h += '<div class="sec">All time</div><div class="list all-time">' +
       li('Net per online hour', m2(A.rate) + '/hr') + li('Net pay', m2(A.net)) + li('Gross pay', m2(A.gross)) + li('Gas and wear', m2(A.cost)) +
       li('Online', hm(A.hours)) + li('Deliveries', A.deliveries) + li('Offers taken', A.acceptPct == null ? 'None yet' : A.acceptPct + '% of ' + A.offers) + '</div>';
     h += '<div style="text-align:center"><button type="button" class="link" id="change-token">Change dashboard token</button></div></aside></div>';
@@ -639,6 +678,7 @@
   }
 
   /* ---------- shell ---------- */
+  var paintedScreen = "";
   function render() {
     if (!D) return;
     document.getElementById('title').textContent = sub === 'places' ? 'Places' : TITLES[tab];
@@ -646,7 +686,11 @@
     var when = document.getElementById('when');
     if (sub) when.innerHTML = '<button type="button" class="back" id="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>' + TITLES[tab] + '</button>';
     else when.textContent = dayDate(D.today).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    var screen = sub || tab, entering = screen !== paintedScreen;
+    paintedScreen = screen;
+    view.classList.remove('view-enter');
     view.innerHTML = sub === 'places' ? placesView() : tab === 'today' ? todayView() : tab === 'shifts' ? shiftsView() : tab === 'times' ? timesView() : proofView();
+    if (entering) view.classList.add('view-enter');
     document.getElementById('updated').textContent = 'Updated ' + clock(D.now);
     clearInterval(liveTimer);
     if (D.live && !D.live.onBreak) liveTimer = setInterval(function () { var el = document.getElementById('live-timer'); if (el) el.textContent = clockDur(liveHours()); }, 20000);
