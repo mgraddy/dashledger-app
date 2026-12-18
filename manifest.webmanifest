@@ -1,9 +1,9 @@
 {
-  "name": "Dash Ledger",
-  "short_name": "Dash Ledger",
+  "name": "TripSift",
+  "short_name": "TripSift",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#191a18",
+  "theme_color": "#191a18",
   "icons": [
     { "src": "rings-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "rings-512.png", "sizes": "512x512", "type": "image/png" }

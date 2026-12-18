@@ -3,37 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#191a18">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Dash Ledger">
+<meta name="apple-mobile-web-app-title" content="TripSift">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="rings-180.png">
 <link rel="icon" type="image/png" href="rings-192.png">
-<title>Dash Ledger</title>
+<title>TripSift</title>
 <style>
   /* In the manner of Apple's Fitness and Health apps: black canvas, inset grouped cards, large titles,
      rounded figures. Data colors (validated against --card): teal = net pay, orange = time, blue = $ per hour. */
   :root {
     color-scheme: dark;
-    --bg: #000000;
-    --card: #1C1C1E;
-    --card-2: #2C2C2E;
+    --bg: #191a18;
+    --card: #242622;
+    --card-2: #2e302a;
     --fill: rgba(118, 118, 128, 0.24);
-    --sep: rgba(84, 84, 88, 0.6);
-    --label: #FFFFFF;
-    --label-2: rgba(235, 235, 245, 0.6);
-    --label-3: rgba(235, 235, 245, 0.3);
-    --tint: #0A84FF;           /* buttons, links, the selected tab */
-    --pay: #00a888;            /* net pay */
-    --time: #e76624;           /* hours, minutes */
-    --rate: #338ced;           /* $ per hour */
+    --sep: #3c4038;
+    --label: #f5f0e5;
+    --label-2: #c3bfb4;
+    --label-3: #a5a49a;
+    --tint: #b9e2ac;           /* buttons, links, the selected tab */
+    --pay: #a8deb8;            /* net pay */
+    --time: #efbc86;           /* hours, minutes */
+    --rate: #a4c7ed;           /* $ per hour */
     --base: #8E8E93;           /* the comparison side: coach off, the week before */
-    --live: #30D158;
-    --plan: #BF5AF2;           /* the next-dash suggestion: not a data color */
-    --warn: #FF9F0A;
+    --live: #b7e7ae;
+    --plan: #ddd1ed;           /* the next-dash suggestion: not a data color */
+    --warn: #ffcf84;
     --heat-1: #1b64be; --heat-2: #257de0; --heat-3: #519ced; --heat-4: #84b9f3; --heat-5: #b6d5f8;
     --text: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif;
     --round: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
@@ -45,30 +45,7 @@
   body { margin: 0; background: var(--bg); color: var(--label); font: 17px/1.35 var(--text); padding-bottom: calc(104px + env(safe-area-inset-bottom));
     min-height: 100vh; min-height: 100lvh; }
 
-  /* Backdrop: dim glows in the data colors, fixed behind everything, so the glass has something to bend. */
-  .backdrop { position: fixed; inset: -10vh -10vw; z-index: -1; pointer-events: none;
-    background:
-      radial-gradient(42vmax 34vmax at 12% 8%, rgba(0, 168, 136, 0.38), transparent 70%),
-      radial-gradient(38vmax 30vmax at 92% 30%, rgba(51, 140, 237, 0.34), transparent 70%),
-      radial-gradient(34vmax 28vmax at 18% 72%, rgba(231, 102, 36, 0.20), transparent 70%),
-      radial-gradient(40vmax 32vmax at 85% 95%, rgba(94, 92, 230, 0.26), transparent 70%),
-      linear-gradient(180deg, #05070a, #07090d 60%, #040506); }
-  @media (prefers-reduced-motion: no-preference) {
-    .backdrop { animation: drift 60s ease-in-out infinite alternate; }
-    @keyframes drift { to { transform: translate3d(3vw, -2vh, 0) scale(1.06); } }
-  }
-
-  /* Liquid glass: a see-through tinted fill, a strong blur, a light rim brighter at the top left, a soft shadow. */
-  .glass { position: relative; isolation: isolate;
-    background: linear-gradient(160deg, rgba(255,255,255,0.10), rgba(255,255,255,0.025) 45%, rgba(255,255,255,0.05)), rgba(30, 30, 34, 0.60);
-    -webkit-backdrop-filter: blur(28px) saturate(170%); backdrop-filter: blur(28px) saturate(170%);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), inset 0 -1px 0 rgba(255,255,255,0.04), 0 10px 30px rgba(0,0,0,0.35); }
-  .glass::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 1;
-    background: linear-gradient(140deg, rgba(255,255,255,0.42), rgba(255,255,255,0.08) 32%, rgba(255,255,255,0.03) 60%, rgba(255,255,255,0.20));
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background: rgba(30, 30, 34, 0.94); } }
-  @media (prefers-reduced-transparency: reduce) { .glass { background: #1C1C1E; -webkit-backdrop-filter: none; backdrop-filter: none; } .backdrop { display: none; } }
+  /* Opaque surfaces keep the data more prominent than the decoration. */
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
   :focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; border-radius: 6px; }
   .r { font-family: var(--round); font-variant-numeric: tabular-nums; }
@@ -286,6 +263,7 @@
     @keyframes tabflash { 0% { opacity: 0; transform: scale(0.7); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.15); } }
   }
 
+  .brand { margin-bottom: 3px; color: var(--label); font-size: 13px; font-weight: 700; letter-spacing: 0.04em; }
   .msg { padding: 40px 8px; text-align: center; color: var(--label-2); }
   .msg h2 { color: var(--label); font-size: 22px; }
   .btn { background: var(--tint); color: #fff; border-radius: 999px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 6px 18px rgba(10,132,255,0.35); padding: 14px 22px; font-weight: 600; font-size: 17px; }
@@ -295,14 +273,143 @@
   .link { color: var(--tint); font-size: 17px; min-height: 44px; }
   .skel { background: rgba(255,255,255,0.06); border-radius: 22px; height: 120px; margin-bottom: 14px; }
   [hidden] { display: none !important; }
+
+  /* A calm, road-inspired palette. Keep status colors on the data, not the chrome. */
+  body { background: radial-gradient(ellipse at 50% 0,#212c24 0,var(--bg) 36rem); font-size: 16px; }
+  .glass { background: var(--card); border: 1px solid var(--sep); box-shadow: 0 2px 5px #0002; }
+  .wrap { max-width: 660px; padding: calc(17px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 28px max(16px,env(safe-area-inset-left)); }
+  .bar-top { min-height: 52px; gap: 10px; }
+  .identity { display: flex; gap: 10px; align-items: center; min-width: 0; }
+  .mark { width: 38px; height: 38px; flex: none; display: grid; place-items: center; border-radius: 12px; color: #142219; background: var(--tint); }
+  .mark svg { width: 23px; height: 23px; }
+  .brand { margin: 0; font-size: 17px; font-weight: 750; letter-spacing: -.025em; }
+  .when { font-size: 12px; font-weight: 500; display: block; }
+  .refresh { min-height: 44px; font-size: 11px; gap: 8px; text-align: right; }
+  .refresh .ic { flex: none; width: 44px; height: 44px; background: var(--card-2); border-radius: 14px; }
+  .refresh .ic:hover { border-color: var(--tint); }
+  h1 { font-size: clamp(32px,7vw,44px); letter-spacing: -.045em; margin: 15px 0 16px; }
+  #warn { background: #29231a; border: 1px solid #56452a; border-radius: 14px; padding: 10px 13px; margin-top: 0; }
+  .card,.list,.tile { border-radius: 19px; }
+  .card { padding: 16px; margin-bottom: 12px; }
+  .ch { margin-bottom: 10px; font-weight: 720; line-height: 1.25; gap: 8px; }
+  .ch .aside { font-size: 12px; text-align: right; }
+  .ch .chev { color: var(--label-2); width: 17px; height: 17px; }
+  .sec { font-size: 12px; font-weight: 700; margin-left: 4px; letter-spacing: .07em; text-transform: uppercase; }
+  .sub,.foot { font-size: 13px; line-height: 1.45; }
+  .foot { margin: 8px 4px 14px; }
+  .li { padding: 10px 14px; }
+  .li .t,.li .end .r { font-size: 15px; }
+  .li .s { font-size: 12px; }
+  .badge { box-shadow: none; }
+  .hero { padding: 17px; background: linear-gradient(145deg,#2b3a2d,#202b25 62%,#1c2522); border-color: #425346; }
+  .hero .coach-tag { padding: 4px 8px; border-radius: 999px; border: 1px solid #526555; color: #e0ecde; font-size: 11px; }
+  .hero-main { display: grid; grid-template-columns: minmax(0,1fr) minmax(74px,26%); align-items: center; gap: 12px; }
+  .hero .metric-label { color: #d3dfd1; font-size: 13px; font-weight: 600; }
+  .hero .amount { display: block; font: 740 clamp(32px,9vw,54px)/1.06 var(--round); letter-spacing: -.055em; margin-top: 4px; overflow-wrap: anywhere; }
+  .hero-rings { display: block; width: 100%; max-width: 112px; height: auto; justify-self: end; }
+  .hero .hero-metrics { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-top: 12px; }
+  .hero .metric { border: 1px solid #ffffff1a; background: #111d1780; border-radius: 12px; padding: 8px 10px; min-width: 0; }
+  .hero .metric b { display: block; font-size: clamp(18px,5vw,23px); line-height: 1.2; margin-top: 2px; overflow-wrap: anywhere; }
+  .hero .metric .dot { width: 6px; height: 6px; margin-right: 6px; }
+  .hero-foot { margin: 11px 0 0; font-size: 12px; color: #c1cdc2; }
+  .hero.open .xin { border-top: 1px solid #ffffff24; margin-top: 12px; }
+  .hero-rings circle { fill: none; stroke-linecap: round; }
+  .hero-rings .arc { transform: rotate(-90deg); transform-origin: 74px 74px; }
+  @media (prefers-reduced-motion: no-preference) { .hero-rings .arc.anim { transition: stroke-dashoffset .65s ease-out; } }
+  .live.glass { background: #1d2a22; border-color: #3b5544; }
+  .live.paused.glass { background: #30281c; border-color: #544731; }
+  .live .timer { font-size: clamp(31px,8vw,42px); font-weight: 720; }
+  .live .right .r { font-size: 22px; }
+  .live .ch { margin-bottom: 2px; }
+  .pulse { width: 7px; height: 7px; animation: none; flex: none; }
+  .review .li { padding-left: 0; padding-right: 0; }
+  .review .li .s { white-space: normal; }
+  .review .li .end .s { white-space: nowrap; }
+  .review .li + .li::before { left: 0; }
+  .review .foot { margin: 8px 0 0; }
+  .review .sub + .li,.review .review-heading { margin-top: 12px; border-top: 1px solid var(--sep); padding-top: 10px; }
+  .seg { padding: 4px; border-radius: 15px; flex-wrap: wrap; }
+  .seg button { min-height: 42px; border-radius: 11px; flex: 1 0 auto; }
+  .seg button[aria-pressed="true"] { background: #35473a; color: #e7f5e7; box-shadow: none; }
+  .heat { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .cell { padding: 7px 8px; min-width: 0; }
+  .cell b,.cell span { overflow-wrap: anywhere; }
+  .btn { color: #142219; border-radius: 14px; box-shadow: none; }
+  .tok input { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  nav.tabs { padding: 0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left)); }
+  nav.tabs .in { max-width: 490px; border-radius: 19px; }
+  nav.tabs .in.glass { background: #202823; box-shadow: 0 8px 28px #0008; }
+  nav.tabs button { border-radius: 14px; font-size: 10px; color: #c0cbc2; gap: 3px; }
+  nav.tabs svg { width: 21px; height: 21px; }
+  nav.tabs button[aria-selected="true"] { background: #37483a; box-shadow: none; color: #d6f6ca; }
+  nav.tabs .lens { border-radius: 14px; }
+  @media (max-width: 360px) {
+    .wrap { padding-left: max(12px,env(safe-area-inset-left)); padding-right: max(12px,env(safe-area-inset-right)); }
+    .card { padding: 13px; }
+    .hero-main { gap: 9px; }
+    .live { gap: 6px 8px; }
+    .li { gap: 8px; }
+    .tiles { grid-template-columns: 1fr; }
+    .range .zl { font-size: 10px; }
+    .ch .aside { font-size: 11px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .refresh.busy svg,#ptr.spin svg,.pulse { animation: none; } }
+
+
+  /* Field notes: warm charcoal, ivory type, sage and amber used only for signals. */
+  body { background: var(--bg); }
+  .sec { color: #bdb9b0; margin-left: 0; margin-right: 0; }
+  .mark { background: #e6d6b8; color: #29241d; }
+  .refresh .ic { background: #242522; }
+  nav.tabs .in.glass { background: #232522; }
+  nav.tabs button[aria-selected="true"] { background: #3b4438; color: #d9ecd3; }
+  .hero { padding: clamp(18px,4.6vw,28px); background: linear-gradient(138deg,#35352e,#292b25 70%,#282c26); border-color: #4a4c40; }
+  .hero .ch { margin-bottom: 15px; }
+  .hero .coach-tag { background: #23261f; border-color: #555c4e; color: #d6dfcc; }
+  .hero .metric-label { color: #d2cdc0; }
+  .hero .amount { font-size: clamp(41px,11vw,68px); letter-spacing: -.06em; font-weight: 750; }
+  .hero-main { grid-template-columns: minmax(0,1fr) minmax(70px,26%); align-items: center; }
+  .hero-rings { max-width: 111px; }
+  .hero .hero-metrics { gap: 0; border-top: 1px solid #515248; padding-top: 12px; margin-top: 14px; }
+  .hero .metric { border: 0; background: none; border-radius: 0; padding: 0; }
+  .hero .metric + .metric { border-left: 1px solid #515248; padding-left: 13px; }
+  .hero-foot { color: #c2beb2; }
+  .shift-strip { padding: 9px 2px 12px; margin: 0 0 9px; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 3px 10px; align-items: baseline; border-bottom: 1px solid var(--sep); }
+  .shift-strip .status { display: flex; align-items: center; min-width: 0; gap: 7px; color: var(--live); font-size: 13px; font-weight: 700; }
+  .shift-strip.paused .status { color: var(--warn); }
+  .shift-strip.paused .pulse { background: var(--warn); }
+  .shift-strip .shift-zone { overflow-wrap: anywhere; }
+  .shift-strip .stamp { font-size: 12px; color: var(--label-2); }
+  .shift-strip .shift-total { text-align: right; font-size: 15px; }
+  .shift-strip .shift-rate { text-align: right; }
+  .review { padding: 5px 2px 12px; border: 0; border-bottom: 1px solid var(--sep); border-radius: 0; margin-bottom: 15px; }
+  .suggestion { padding: 13px 4px 13px 13px; margin: 18px 0; border-left: 2px solid #a59272; border-radius: 0; }
+  .suggestion .ch { color: var(--time); margin-bottom: 7px; }
+  .suggestion .nd { font-size: 21px; }
+  .suggestion .ndw { font-size: 14px; margin-bottom: 3px; color: #e0dbcf; }
+  .shift-history { border-radius: 0; border-top: 1px solid var(--sep); border-bottom: 1px solid var(--sep); }
+  .shift-history .li { padding: 12px 3px; }
+  .shift-history .li + .li::before { background: var(--sep); left: 0; }
+  .shift-history .badge { border-radius: 9px; width: 29px; height: 29px; font-size: 13px; background: #31342d; color: #e8dfcc; }
+  .shift-history .badge.now { background: #3b4939; color: #d9ecd3; }
+  .shift-history .cap { color: #e3f2de; background: #3b4939; vertical-align: 1px; }
+  .shift-history .li.xc .xin { padding-left: 37px; }
+  .shift-history .li .t { font-weight: 650; }
+  .chart .grid { stroke: #4b4d44; }
+  .chart .base { stroke: #686a60; }
+  @media (max-width:360px) {
+    .hero { padding: 14px; }
+    .hero .amount { font-size: clamp(38px,11vw,42px); }
+    .shift-history .li.xc .xin { padding-left: 0; }
+  }
+
 </style>
 </head>
 <body>
-<div class="backdrop" aria-hidden="true"></div>
 <div id="ptr" class="glass" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></div>
 <div class="wrap">
   <div class="bar-top">
-    <span class="when" id="when"></span>
+    <div class="identity"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 20l5-16m9 16L14 4M12 20v-3m0-4v-2m0-4V5"/></svg></span><div><div class="brand">TripSift</div><span class="when" id="when"></span></div></div>
     <button class="refresh" id="refresh" type="button" aria-label="Refresh">
       <span id="updated">Loading</span>
       <span class="ic glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></span>
@@ -310,21 +417,21 @@
   </div>
   <h1 id="title">Today</h1>
   <p id="warn" role="status" hidden></p>
-  <main id="view"><div class="skel" style="height:90px"></div><div class="skel" style="height:190px"></div><div class="skel" style="height:260px"></div></main>
+  <main id="view" role="tabpanel" aria-labelledby="tab-today"><div class="skel" style="height:90px"></div><div class="skel" style="height:190px"></div><div class="skel" style="height:260px"></div></main>
 </div>
 
 <nav class="tabs" aria-label="Sections">
   <div class="in glass" role="tablist"><span class="lens" aria-hidden="true"></span>
-    <button type="button" role="tab" data-tab="today" aria-selected="true">
+    <button type="button" id="tab-today" role="tab" aria-controls="view" data-tab="today" aria-selected="true" tabindex="0">
       <svg class="off-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="2"/></svg>
       <svg class="on-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.3"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg>Today</button>
-    <button type="button" role="tab" data-tab="shifts" aria-selected="false">
+    <button type="button" id="tab-shifts" role="tab" aria-controls="view" data-tab="shifts" aria-selected="false" tabindex="-1">
       <svg class="off-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
       <svg class="on-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="3" fill="currentColor"/><path d="M8 9h8M8 13h8M8 17h5" stroke="#000" stroke-width="1.8" stroke-linecap="round"/></svg>Shifts</button>
-    <button type="button" role="tab" data-tab="times" aria-selected="false">
+    <button type="button" id="tab-times" role="tab" aria-controls="view" data-tab="times" aria-selected="false" tabindex="-1">
       <svg class="off-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
       <svg class="on-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><path d="M12 7v5l3.5 2" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/></svg>Best Times</button>
-    <button type="button" role="tab" data-tab="proof" aria-selected="false">
+    <button type="button" id="tab-proof" role="tab" aria-controls="view" data-tab="proof" aria-selected="false" tabindex="-1">
       <svg class="off-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
       <svg class="on-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 19v-8M11 19V5M17 19v-6"/></svg>Experiment</button>
   </div>
@@ -377,7 +484,7 @@
     var r = D.lastShiftReview;
     if (!r || D.live) return '';
     var date = new Date(r.end).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    var h = '<div class="card glass"><div class="ch">Last shift review<span class="aside">' + esc(date) + '</span></div>';
+    var h = '<div class="card review"><div class="ch">Last shift review<span class="aside">' + esc(date) + '</span></div>';
     h += '<div class="sub">' + m2(r.net) + ' net &middot; ' + m2(r.rate) + '/online hr &middot; ' +
       plural(r.n, 'order') + ' reviewed</div>';
     if (!r.n) h += '<p class="foot">No individually timed orders with recorded mileage and net pay.</p>';
@@ -390,7 +497,7 @@
     if (r.omitted) h += '<p class="foot">' + plural(r.omitted, 'order') + ' not ranked (for example, shared time or missing data).</p>';
     if (r.belowCount) h += '<p class="foot">Compared with your shift average, not a prediction of what skipping would have earned.</p>';
     if (r.timed) {
-      h += '<div class="ch">Biggest timing misses</div>';
+      h += '<div class="ch review-heading">Biggest timing misses</div>';
       if (!r.missCount) h += '<p class="foot">No estimate missed by 5 minutes or more.</p>';
       else (r.misses || []).forEach(function (o) {
         h += '<div class="li"><div class="grow"><div class="t">' + esc(o.name) + '</div><div class="s">' +
@@ -404,29 +511,28 @@
 
   function todayView() {
     var t = D.days[D.days.length - 1], live = D.live, ty = typical(), h = '';
-    if (live) {
-      h += '<div class="card glass live' + (live.onBreak ? ' paused' : '') + '"><div class="ch"><span class="pulse"></span>' + (live.onBreak ? 'On break' : 'On shift') + (live.zone ? ' in ' + esc(live.zone) : '') + '<span class="aside">since ' + clock(live.start) + '</span></div>' +
-        '<div><div class="timer" id="live-timer">' + clockDur(liveHours()) + '</div><div class="sub">online, breaks left out</div></div>' +
-        '<div class="right"><span class="r">' + m0(live.net) + '</span><span class="sub">' + m0(live.rate) + '/hr so far</span></div></div>';
-    }
+    var shiftStrip = live ?
+      '<section class="shift-strip live-summary' + (live.onBreak ? ' paused' : '') + '" aria-label="Current shift">' +
+      '<div class="status"><span class="pulse" aria-hidden="true"></span><span class="shift-zone">' + (live.onBreak ? 'On break' : 'On shift') + (live.zone ? ' &middot; ' + esc(live.zone) : '') + '</span></div>' +
+      '<strong class="shift-total r">' + m2(live.net) + ' net</strong>' +
+      '<div class="stamp"><span class="r" id="live-timer">' + clockDur(liveHours()) + '</span> online &middot; since ' + clock(live.start) + '</div>' +
+      '<div class="stamp shift-rate r">' + m2(live.rate) + '/hr</div></section>' : '';
 
-    h += '<div ' + xAttrs('day', 'card glass') + '><div class="ch">Your day<span class="aside">Coach ' + (D.coach.on ? 'on' : 'off') + (D.coach.coinFlip ? ' by coin flip' : '') + '</span>' + CHEV + '</div><div class="rings">';
-    h += '<svg viewBox="0 0 148 148" role="img" aria-label="Today compared with a typical day">' +
-      ring(65, 'var(--pay)', ty ? t.net / ty.net : 0, 16) + ring(47, 'var(--time)', ty ? t.hours / ty.hours : 0, 16) + ring(29, 'var(--rate)', ty && t.hours ? t.rate / ty.rate : 0, 16) + '</svg><div class="rl">';
-    function rr(color, label, val, of) {
-      return '<div><div class="k"><span class="dot" style="background:' + color + '"></span>' + label + '</div><div class="v">' + val + (of ? ' <small>/ ' + of + '</small>' : '') + '</div></div>';
-    }
-    h += rr('var(--pay)', 'Net pay', m0(t.net), ty ? m0(ty.net) : '');
-    h += rr('var(--time)', 'Online', clockDur(t.hours), ty ? clockDur(ty.hours) : '');
-    h += rr('var(--rate)', 'Per hour', t.hours ? m0(t.rate) : '–', ty ? m0(ty.rate) : '');
-    h += '</div></div><div class="sub" style="margin-top:10px">' + (ty ? 'Rings fill at your typical day, the average of your last ' + plural(ty.n, 'dash day') + '.' : 'Rings fill once you have a past dash day to compare with.') +
-      (t.hours ? ' ' + dlv(t.deliveries) + ' today.' : ' No shift yet today.') + '</div>' +
+    h += '<div ' + xAttrs('day', 'card glass hero') + '><div class="ch">Your day<span class="aside coach-tag">Coach ' + (D.coach.on ? 'on' : 'off') + (D.coach.coinFlip ? ' &middot; coin flip' : '') + '</span>' + CHEV + '</div><div class="hero-main">' +
+      '<div><div class="metric-label">Net pay today</div><strong class="amount r">' + m2(t.net) + '</strong></div>' +
+      '<svg class="hero-rings" viewBox="0 0 148 148" role="img" aria-label="Net pay, time online, and hourly pace compared with a typical day">' +
+      ring(65, 'var(--pay)', ty ? t.net / ty.net : 0, 13) + ring(46, 'var(--time)', ty ? t.hours / ty.hours : 0, 13) +
+      ring(27, 'var(--rate)', ty && t.hours ? t.rate / ty.rate : 0, 13) + '</svg></div>' +
+      '<div class="hero-metrics"><div class="metric"><div class="metric-label"><span class="dot" style="background:var(--time)"></span>Online time</div><b class="r">' + hm(t.hours) +
+      '</b></div><div class="metric"><div class="metric-label"><span class="dot" style="background:var(--rate)"></span>Net per hour</div><b class="r">' +
+      (t.hours ? m2(t.rate) : '&ndash;') + '</b></div></div>' +
+      '<p class="hero-foot">' + (t.hours ? dlv(t.deliveries) + ' today' : 'No shift yet today') +
+      (ty ? ' &middot; Typical day: ' + m0(ty.net) + ' net' : '') + '</p>' +
       xPart('<dl class="kv">' + kv('Gross pay', m2(t.gross)) + kv('Gas and wear', m2(t.gross - t.net)) + kv('Net pay', m2(t.net)) +
         kv('Deliveries', t.deliveries) + kv('Net per delivery', t.deliveries ? m2(t.net / t.deliveries) : '–') +
         (ty ? kv('Typical day', m0(ty.net) + ' in ' + hm(ty.hours)) : '') + '</dl>') + '</div>';
 
-    h += lastShiftReviewCard();
-    h += nextDashCard();
+    h += shiftStrip;
 
     if (D.checks.count) {
       h += '<div class="card glass"><div class="ch" style="color:var(--warn)">' + ICON.warn + plural(D.checks.count, 'row') + ' in the sheet ' + (D.checks.count === 1 ? 'needs' : 'need') + ' a look</div>' +
@@ -435,6 +541,8 @@
 
     h += '<div class="card glass chart' + (daySel != null ? ' picked' : '') + '"><div class="ch" style="color:var(--pay)">' + ICON.pay + 'Net pay<span class="aside">Last 14 days</span></div><div class="readout">' + readoutHtml() + '</div>' + barChart() + '</div>';
 
+    h += lastShiftReviewCard();
+    h += nextDashCard();
     var a = D.thisWeek, b = D.lastWeek;
     if (a.hours || b.hours) {
       var d = a.rate - b.rate, mx = Math.max(a.rate, b.rate, 1);
@@ -454,7 +562,7 @@
     h += '<div class="sec">All time</div><div class="list glass">' +
       li('Net per online hour', m2(A.rate) + '/hr') + li('Net pay', m2(A.net)) + li('Gross pay', m2(A.gross)) + li('Gas and wear', m2(A.cost)) +
       li('Online', hm(A.hours)) + li('Deliveries', A.deliveries) + li('Offers taken', A.acceptPct == null ? 'None yet' : A.acceptPct + '% of ' + A.offers) + '</div>';
-    h += '<div style="text-align:center"><button type="button" class="link" id="change-token">Use a different token</button></div>';
+    h += '<div style="text-align:center"><button type="button" class="link" id="change-token">Change dashboard token</button></div>';
     return h;
   }
   // Expandable: open[key] remembers which are open across refreshes.
@@ -514,13 +622,13 @@
     });
     var thisWeek = weekOf(D.today).toDateString();
     if (L) {
-      h += '<div class="sec">Right now</div><div class="list glass"><div class="li icon"><span class="badge now">' + esc((L.zone || '•').charAt(0)) + '</span><div class="grow"><div class="t">' + (L.onBreak ? 'On break' : 'On shift') + '<span class="cap">Live</span></div>' +
+      h += '<div class="sec">Right now</div><div class="list shift-history"><div class="li icon"><span class="badge now">' + esc((L.zone || '•').charAt(0)) + '</span><div class="grow"><div class="t">' + (L.onBreak ? 'On break' : 'On shift') + '<span class="cap">Live</span></div>' +
         '<div class="s">Since ' + clock(L.start) + (L.zone ? ' in ' + esc(L.zone) : '') + ', ' + dlv(L.deliveries) + '</div></div>' +
         '<div class="end"><div class="r">' + m2(L.net) + '</div><div class="s">' + m2(L.rate) + '/hr</div></div></div></div>';
     }
     groups.forEach(function (g) {
       var label = g.start.toDateString() === thisWeek ? 'This week' : 'Week of ' + g.start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-      h += '<div class="sec"><span>' + label + '</span><span>' + m0(g.net) + ' net in ' + hm(g.hours) + '</span></div><div class="list glass">';
+      h += '<div class="sec"><span>' + label + '</span><span>' + m0(g.net) + ' net in ' + hm(g.hours) + '</span></div><div class="list shift-history">';
       g.list.forEach(function (s) {
         var z = s.zones.length ? s.zones.join(', then ') : '';
         h += '<div ' + xAttrs('shift' + s.start, 'li icon') + '><span class="badge" aria-hidden="true">' + esc((z || '•').charAt(0)) + '</span><div class="grow"><div class="t">' + esc(dayName(s.day)) + '</div>' +
@@ -536,7 +644,7 @@
     return h + '<p class="foot">Net is pay minus gas and wear on the miles you drove.</p>';
   }
 
-  /* ---------- Next dash for your data ---------- */
+  /* ---------- Suggested next shift ---------- */
   // Scores every time slot (overnight left out) by how much an hour there would teach: a slot under the minimum
   // hours still runs on the starting target, and the experiment needs coach-on and coach-off time in the same slot.
   // Today's coin flip is never looked at, so where you dash cannot lean toward one side of the experiment.
@@ -611,10 +719,10 @@
     var more = P.slice(1, 3).map(function (x) {
       return '<div class="np"><div class="t">' + esc(pickWhen(x)) + where(x) + '</div><div class="s">' + esc(pickWhy(x)) + '</div></div>';
     }).join('');
-    return '<div ' + xAttrs('next', 'card glass') + '><div class="ch" style="color:var(--plan)">' + ICON.cal + 'Next dash for your data' + CHEV + '</div>' +
+    return '<div ' + xAttrs('next', 'suggestion') + '><div class="ch">' + ICON.cal + 'Suggested next shift' + CHEV + '</div>' +
       '<div class="nd">' + esc(pickWhen(top)) + '</div><div class="ndw">' + esc(top.key) + (z ? ' in ' + esc(z.name) : '') + '</div>' +
-      '<div class="sub">' + esc(pickWhy(top)) + (z ? ' ' + esc(z.name) + ' has ' + (z.h ? hm(z.h) : 'no time') + ' at this time so far.' : '') + '</div>' +
-      xPart('<div class="sec" style="margin:0 0 6px">Also good</div>' + more +
+      '<div class="sub">' + (z ? (z.h ? hm(z.h) + ' logged' : 'No time logged yet') + ' in this time slot.' : 'Based on your logged shifts.') + '</div>' +
+      xPart('<div class="sub" style="margin-bottom:12px">' + esc(pickWhy(top)) + '</div><div class="sec" style="margin:0 0 6px">Other times</div>' + more +
         '<div class="sub" style="font-size:13px;margin-top:10px">Picked without looking at today\'s coin flip, so where you dash never leans the experiment one way.</div>') + '</div>';
   }
 
@@ -756,7 +864,7 @@
     view.innerHTML = sub === 'places' ? placesView() : tab === 'today' ? todayView() : tab === 'shifts' ? shiftsView() : tab === 'times' ? timesView() : proofView();
     document.getElementById('updated').textContent = 'Updated ' + clock(D.now);
     if (firstPaint && tab === 'today') {   // the rings draw in once, the way Fitness does
-      var arcs = view.querySelectorAll('.rings .arc');
+      var arcs = view.querySelectorAll('.hero-rings .arc');
       requestAnimationFrame(function () { requestAnimationFrame(function () {
         arcs.forEach(function (a) { a.classList.add('anim'); a.setAttribute('stroke-dashoffset', a.getAttribute('data-off')); });
       }); });
@@ -768,10 +876,22 @@
   document.querySelectorAll('nav.tabs button').forEach(function (b) {
     b.addEventListener('click', function () {
       tab = b.getAttribute('data-tab'); sub = null;
-      document.querySelectorAll('nav.tabs button').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
+      document.querySelectorAll('nav.tabs button').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); x.tabIndex = x === b ? 0 : -1; });
+      view.setAttribute('aria-labelledby', b.id);
       b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
       render(); window.scrollTo(0, 0);
     });
+  });
+  document.querySelector('nav.tabs .in').addEventListener('keydown', function (e) {
+    var buttons = [].slice.call(this.querySelectorAll('button'));
+    var i = buttons.indexOf(e.target), n = buttons.length;
+    if (i < 0) return;
+    if (e.key === 'ArrowRight') i = (i + 1) % n;
+    else if (e.key === 'ArrowLeft') i = (i + n - 1) % n;
+    else if (e.key === 'Home') i = 0;
+    else if (e.key === 'End') i = n - 1;
+    else return;
+    e.preventDefault(); buttons[i].focus(); buttons[i].click();
   });
   // Drag along the tab bar (see the .lens styles).
   (function () {
@@ -867,7 +987,7 @@
     document.getElementById('updated').textContent = '';
     document.getElementById('title').textContent = wrong ? 'Try another token' : 'Welcome';
     view.innerHTML = '<form class="tok" id="tok"><div class="card glass"><div class="sub">' + (wrong ? 'That token did not work. ' : '') +
-      'Your token is in the Settings tab of your Dash Ledger sheet, the same one your Shortcuts use. It stays on this phone.</div></div>' +
+      'Your token is in the Settings tab of your TripSift sheet, the same one your Shortcuts use. It stays on this phone.</div></div>' +
       '<label for="tok-in">Token</label><input id="tok-in" autocomplete="off" autocapitalize="off" spellcheck="false" required>' +
       '<button class="btn" type="submit">Show my numbers</button></form>';
     document.getElementById('tok').addEventListener('submit', function (e) {
