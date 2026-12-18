@@ -1,6 +1,6 @@
 // Keep the dashboard shell available offline. Sheet responses and credentials are not cached here.
 var PREFIX = 'dashledger-shell-';
-var CACHE = PREFIX + 'v22';
+var CACHE = PREFIX + 'v23';
 var SHELL = ['./index.html', './manifest.webmanifest', './tripsift-180.png', './tripsift-192.png', './tripsift-512.png'];
 var ROOT = new URL('./', self.location.href);
 var PAGE = new URL(SHELL[0], ROOT);

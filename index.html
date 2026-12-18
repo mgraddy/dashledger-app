@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#e9ece2">
+<meta name="theme-color" content="#f2f5f5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -200,29 +200,11 @@
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 
 
-  /* Tonal contrast for the three questions below the earnings summary. */
-  body{background:radial-gradient(ellipse at 10% 0,#f0ead8 0,transparent 32rem),var(--bg)}
-  .chart.card{background:#eef3ea;border-color:#c6d4c8}
-  .pace.card{background:#e6edf3;border-color:#c3d0dd}
-  .pace .track{background:#d2dce4}
-  .suggestion{background:#f6e6d0;border-color:#dec4a3;box-shadow:inset 3px 0 #b97542}
-  .review.card{padding:16px;background:#e3eee6;border:1px solid #c1d5c8;border-radius:16px}
-  .review .ch{color:#225540}
-  .review .ch .aside{border:1px solid #b4cbbd;background:#eff6ef;border-radius:999px;color:#345c49;padding:3px 7px;white-space:nowrap}
-  .review-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:9px 0 10px;border-bottom:1px solid #bed3c4}
-  .review-metrics b{display:block;font-size:clamp(14px,3.7vw,19px);line-height:1.13;letter-spacing:-.035em;overflow-wrap:anywhere}
-  .review-metrics small{display:block;font-size:10px;font-weight:650;color:#3e6350;margin-top:4px}
-  .review .foot{margin:9px 0 0;color:#425e4e}
-  .review .li:first-of-type{margin-top:3px}
-  .review .review-heading{margin-top:12px;padding-top:9px;border-color:#bed3c4}
-  .all-time{background:#eae8dc;border-color:#cfccbb}
-  nav.tabs{background:#214638;border-color:#2e5c49}
-  nav.tabs button,.rail-note{color:#d4e3d8}
-  nav.tabs button[aria-selected=true]{background:#d8e9d8;color:#193e2b}
-  nav.tabs button:active{background:#bcd7c5;color:#193e2b}
+  .review-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .review-metrics small,.review-metrics b{display:block}
+  .rail-title,.rail-kicker,.rail-note,nav.tabs button{color:#e0f3ea}
+  nav.tabs button[aria-selected=true]{background:#c6f6dc;color:#094e39}
   nav.tabs button:focus-visible{outline-color:#e2ebd7;outline-offset:0}
-  .rail-title,.rail-kicker{color:#f2ecdc}
-  .rail-note{border-color:#618274}
   @media(prefers-reduced-motion:no-preference){
     .view-enter>.card,.view-enter>.dashboard-grid,.view-enter>.list,.view-enter>.seg{animation:panel-arrive .28s cubic-bezier(.2,.7,.2,1) both}
     .view-enter>.dashboard-grid{animation-delay:.04s}
@@ -261,6 +243,143 @@
       nav.tabs{background:#fdfbf6;-webkit-backdrop-filter:none;backdrop-filter:none}
     }
   }
+  /* TripSift • a compact earnings statement on a cool, neutral canvas. */
+  :root {
+    --bg:#f2f5f5; --card:#fff; --sep:#dce5e3; --card-2:#edf3f1;
+    --label:#102e2c; --label-2:#526765; --label-3:#526765;
+    --tint:#006950; --pay:#006950; --rate:#006950; --base:#718394;
+    --heat-1:#00674f; --heat-2:#22705e; --heat-3:#a1e2ce; --heat-4:#bdeee1; --heat-5:#d9f4ed;
+    --text:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+    --serif:var(--text);
+  }
+  body{background:var(--bg);letter-spacing:-.012em}
+  .bar-top{padding:0;border:0;min-height:44px}
+  .mark{width:36px;height:36px}
+  .brand{font-size:19px;letter-spacing:-.045em}
+  .when,.refresh{font-size:12px;font-weight:550}
+  .refresh .ic{width:44px;height:44px;border-color:var(--sep)}
+  .page-head{margin:16px 1px 15px;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  h1{font:770 clamp(32px,7vw,42px)/1.12 var(--text);letter-spacing:-.055em;margin:0}
+  .page-kicker{order:2;color:var(--label-2);font-size:13px;letter-spacing:0;text-transform:none;font-weight:550}
+  .page-kicker:empty{display:none}
+  .ch{font-size:17px;letter-spacing:-.025em;line-height:1.3;margin-bottom:12px}
+  .ch .aside{font-size:12px;letter-spacing:0}
+  .card,.list,.tile{border-color:#e0e8e6;box-shadow:0 3px 8px #002f2705;border-radius:21px;margin-bottom:15px}
+  .card,.review.card{padding:19px}
+  .hero{color:#fff;border:0;background:linear-gradient(112deg,#103932 15%,#075949);padding:20px;box-shadow:0 5px 14px #09362b17}
+  .hero .route{top:42px;right:-5px;width:41%;max-width:178px;opacity:1}
+  .hero .route{mask-image:linear-gradient(90deg,transparent,#000 26%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 26%)}
+  .hero-foot{position:relative;width:fit-content;max-width:80%}
+  .hero .amount{width:fit-content}
+  .hero .amount,.hero-foot{text-shadow:0 1px 4px #0f4238}
+  .hero .route{height:95px}
+  .hero.large-amount .route{display:none}
+  .hero .ch{margin:0 0 6px}
+  .hero .eyebrow{font-size:13px;text-transform:none;letter-spacing:0;font-weight:600;color:#ccece1}
+  .hero .coach-tag{font-size:11px;background:#154c40;color:#ddfbee;border-color:#608d7e;padding:4px 9px;letter-spacing:0}
+  .hero .amount{letter-spacing:-.055em;font-size:clamp(45px,12.8vw,64px);font-weight:720;max-width:100%;margin:0 0 9px}
+  .hero-foot{color:#dbf0eb;font-size:13px;line-height:1.35;font-weight:500}
+  .hero-metrics{gap:6px;grid-template-columns:1.22fr 1fr .85fr;margin-top:18px;padding-top:15px;border-color:#ffffff3d}
+  .hero-metrics b{font-size:clamp(17px,5vw,23px);letter-spacing:-.035em}
+  .hero-metrics b:first-child,.hero-metrics>div:first-child b{color:#8affd1}
+  .hero-metrics small{font-size:12px;color:#d5ebe6;letter-spacing:0;line-height:1.3;margin-bottom:4px}
+  .hero.open .xin{border-color:#ffffff3d}
+  .shift-strip{margin-top:-3px;background:#d9f7ec;border-color:#b8e6d7;border-radius:16px;padding:12px 15px;gap:4px;color:#064e40}
+  .stamp{font-size:12px}.shift-strip .status{font-size:14px}
+  .review.card,.chart.card,.pace.card,.all-time{background:#fff;border-color:#e0e8e6}
+  .review .ch{color:var(--label)}
+  .review .ch .aside{border:none;color:var(--label-2);background:transparent;padding:0}
+  .review-metrics{gap:10px;border:0;padding:2px 0 16px}
+  .review-metrics b{font-size:19px}
+  .review-metrics small{font-size:12px;color:var(--label-2);font-weight:500;line-height:1.25}
+  .review .li{padding:11px 0;gap:12px;align-items:flex-start}
+  .review .li .s,.shift-history .li .s{margin-top:3px;white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+  .review .li .t,.li .grow,.zn,.li .end,.seg button,.kv dd{overflow-wrap:anywhere}
+  .review .li .end{max-width:43%}
+  .review .li .end .s{white-space:normal}
+  .review .li .end .r{font-size:14px;letter-spacing:-.02em}
+  .review .foot,.review .sub{color:var(--label-2);margin:0;font-size:12px}
+  .review .review-heading{border:0;font-size:14px;padding:0;margin:15px 0 0}
+  .review .learning{border-radius:13px;background:#fff3df;color:#76470f;padding:12px 14px;font-size:14px;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
+  .review details{border-top:1px solid var(--sep);margin-top:14px}
+  .review summary{color:var(--tint);font-size:14px;font-weight:650;padding:13px 0 9px;cursor:pointer;min-height:44px}
+  .review details:not([open]){margin-bottom:-8px}
+  .chart .bar{fill:#83cbbb}.chart .current .bar,.chart .sel .bar{fill:#00765a}
+  .chart .bar.loss{fill:#ad4a21}.chart .grid{stroke:#dce5e3}
+  .chart .tick{font-size:11px;fill:#476561}.chart .col:focus-visible{outline-offset:0}
+  .chart .readout{min-height:56px;margin-bottom:10px}
+  .readout .lab{display:none}.readout .more{margin-top:4px;font-size:13px}
+  .chart .ch,.pace .ch{color:var(--label)!important}
+  .suggestion{background:#e1f1ed;box-shadow:none;border:0;padding:18px;border-radius:18px}
+  .suggestion .ch,.suggestion .chev{color:#21574d}
+  .sec{color:#415f5a;letter-spacing:.03em;flex-wrap:wrap;font-size:12px;margin:22px 2px 10px}
+  .shift-history{background:white;border:1px solid var(--sep);padding:0 15px}
+  .shift-history .li{padding:15px 0;align-items:flex-start;gap:11px}
+  .shift-history .t{font-size:15px;font-weight:700}.shift-history .li .end .r{font-size:18px;letter-spacing:-.04em}
+  .shift-history .end .s{color:var(--tint);font-weight:650}
+  .shift-history .chev{align-self:flex-start;margin-top:3px}
+  .badge{width:34px;height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;font-size:17px;color:#185648;background:#e2f3ec;border-radius:11px}
+  .badge small{font-size:10px;text-transform:uppercase;font-weight:650}
+  .seg{background:#e2eae9;border:0;padding:4px;border-radius:16px;gap:2px}
+  .seg button{border-radius:12px;min-width:0;min-height:44px}
+  .seg button[aria-pressed=true]{background:white;color:#005742}
+  .cell{border-radius:12px;justify-content:center;align-items:center}
+  .cell.none{background:#f1f5f4;color:#526865}
+  .heat .hd{text-align:center}.cell b{font-size:18px}
+  .spotlight{background:#103c35;border:0;color:#fff}
+  .spotlight .sub,.spotlight .chev{color:#dbefea}
+  .spotlight .ch{font-size:14px;color:#a0f0ce}
+  .spotlight .big{font-size:38px;margin:8px 0}.spotlight .big small{color:#c7e4dc}
+  .spotlight .t{font-size:21px;font-weight:700;margin:4px 0;letter-spacing:-.04em}
+  .verdict,.msg h2{font:720 24px/1.2 var(--text);letter-spacing:-.04em}
+  .track,.pace .track{background:#e8efef}
+  .range .span{background:#a4e2d0;border:0}.range .zl{color:#d5eee6}
+  .range .zero{background:#fff}.range .axis{background:#6c9f93}
+  .range .pt{background:#ffb565;width:5px;height:25px;top:5px;border-radius:4px}
+  .range{margin:12px 16px 14px}
+  .kv dd{max-width:170px}
+  .back,.link{min-height:44px}
+  @media(max-width:899px){
+    .wrap{padding-top:calc(env(safe-area-inset-top,0px) + 12px)}
+    nav.tabs{bottom:calc(10px + env(safe-area-inset-bottom));border-color:#c9dbd7;box-shadow:0 8px 28px #0a2c2b30,0 1px 4px #13352f12;background:#fffffff5;padding:5px}
+    nav.tabs button{color:#445e5d;font-size:clamp(10px,2.9vw,12px);min-height:54px;gap:3px}
+    nav.tabs button[aria-selected=true]{background:#d4f4e7;color:#005641}
+    nav.tabs button:focus-visible{outline:2px solid #00775a}
+    body{padding-bottom:calc(94px + env(safe-area-inset-bottom))}
+  }
+  @media(max-width:360px){
+    .card,.review.card,.hero{padding:16px}
+    .hero-metrics small,.review-metrics small{font-size:11px}
+    .hero .route{width:38%;right:-4px;top:33px}
+    .ch{font-size:16px}.review-metrics b{font-size:17px}
+    .shift-history .li{gap:7px}.shift-history{padding:0 11px}
+    .shift-history .badge{display:none}.shift-history .li .end .r{font-size:16px}
+    .page-kicker,.when,.refresh{font-size:11px}
+    .refresh #updated{max-width:64px}
+    .review-metrics{gap:5px}
+    .seg button{font-size:12px;padding:4px}
+    .hero-foot{font-size:12px}
+    .heat .slot small{font-size:10px}
+    .cell b{font-size:16px}
+  }
+  @media(min-width:900px){
+    nav.tabs{background:#103c35}
+    .hero{padding:26px 30px}
+    .wrap{max-width:1050px}
+    .hero .route{width:32%;top:20px;right:18px;height:220px;max-width:320px}
+    .hero .ch{max-width:65%}
+    .shift-history .li .s{font-size:14px}
+    .shift-history{padding-inline:22px}
+    .shift-history .li .end .r{font-size:21px}
+    .dashboard-grid{grid-template-columns:minmax(0,1.15fr) minmax(310px,1fr);gap:20px}
+    #view[data-screen=proof],#view[data-screen=times]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;align-items:start}
+    #view[data-screen=times]>.map{grid-column:2;grid-row:2/span 4}
+    #view[data-screen=times]>.seg,#view[data-screen=times]>.sec,#view[data-screen=times]>.tiles,#view[data-screen=times]>.foot{grid-column:1}
+    #view[data-screen=times]>.seg{grid-column:1/-1}
+    #view[data-screen=times]>.tiles{grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr))}
+    #view[data-screen=times]>.map{grid-row:1/span 4}
+    #view[data-screen=times]>.seg~.map{grid-row:2/span 4}
+  }
 </style>
 </head>
 <body>
@@ -273,7 +392,7 @@
       <span class="ic glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></span>
     </button>
   </div>
-  <header class="page-head"><div class="page-kicker" id="kicker">The drive log</div><h1 id="title">Today</h1></header>
+  <header class="page-head"><div class="page-kicker" id="kicker"></div><h1 id="title">Today</h1></header>
   <p id="warn" role="status" hidden></p>
   <main id="view" role="tabpanel" aria-labelledby="tab-today"><div class="skel" style="height:90px"></div><div class="skel" style="height:190px"></div><div class="skel" style="height:260px"></div></main>
 </div>
@@ -293,13 +412,13 @@
       <svg class="off-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
       <svg class="on-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 19v-8M11 19V5M17 19v-6"/></svg>Experiment</button>
   </div>
-  <div class="rail-note">Your earnings, shifts, and delivery insights.</div>
+  <div class="rail-note">Online hours exclude breaks and the drive to your zone.</div>
 </nav>
 
 <!--PREVIEW-->
 <script>
 (function () {
-  var open = {}, D = null, tab = 'today', zoneSel = '', daySel = null, cellSel = null, token = '', liveTimer = null;
+  var stale = false, open = {}, D = null, tab = 'today', zoneSel = '', daySel = null, cellSel = null, token = '', liveTimer = null;
   var view = document.getElementById('view');
   var CACHE = 'dashledger-app-v1', TOKEN_KEY = 'dashledger-token', NOTES = 'dashledger-problems';
   // Left over from a 12/4 test of the saved copy (the real cause was school Wi-Fi blocking Google): cleared on start.
@@ -307,7 +426,7 @@
   var WHERE = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) ? 'home screen app' : 'browser';
   var API = 'https://script.google.com/macros/s/AKfycbwUYbfuqsGnx32SMckKSzPw0u6Hb2liIuN54RnPoFOWcxioCg4YlqqEJQZLiHwFe0dz/exec';
   var TITLES = { today: 'Today', shifts: 'Shifts', times: 'Best Times', proof: 'Experiment' };
-  var KICKERS = { today: 'Earnings overview', shifts: 'Shift journal', times: 'Plan your next shift', proof: 'Coach comparison' };
+  var KICKERS = { today: '', shifts: 'After costs', times: 'Online earnings', proof: '' };
 
   /* ---------- formatting ---------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -337,11 +456,23 @@
   }
   function lastShiftReviewCard() {
     var r = D.lastShiftReview;
-    if (!r || D.live) return '';
+    if (!r) return '';
     var date = new Date(r.end).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     var h = '<div class="card review"><div class="ch">' + ICON.cal + 'Last shift review<span class="aside">' + esc(date) + '</span></div>';
-    h += '<div class="review-metrics"><div><b class="r">' + m2(r.net) + '</b><small>Net pay</small></div><div><b class="r">' + m2(r.rate) + '</b><small>Net per hour</small></div><div><b class="r">' + r.n + '</b><small>Orders reviewed</small></div></div>';
-    if (!r.n) h += '<p class="foot">No orders had enough timing and cost data to rank.</p>';
+    var repeated = D.days && !D.live && D.shifts && D.shifts.length && D.shifts[0].day === D.today && (!D.shifts[1] || D.shifts[1].day !== D.today);
+    if (repeated && r.timed) h += '<div class="review-metrics"><div><b>' + r.timed + '</b><small>Timed orders</small></div><div><b>' + (r.missCount || 0) + '</b><small>Off by 5+ min</small></div><div><b>' + (r.belowCount || 0) + '</b><small>Below pace</small></div></div>';
+    else h += '<div class="review-metrics"><div><b class="r">' + m2(r.net) + '</b><small>Net pay</small></div><div><b class="r">' + m2(r.rate) + '</b><small>Net / online hr</small></div><div><b class="r">' + r.n + '</b><small>Orders reviewed</small></div></div>';
+    var lead = r.misses && r.misses[0];
+    if (lead) {
+      h += '<div class="learning">' + esc(lead.name) + ' took ' + esc(lead.actual) + ' minutes, ' +
+        esc(Math.abs(lead.delta)) + ' min ' + (lead.delta > 0 ? 'longer' : 'less') + ' than estimated.</div>';
+    } else if (r.timed && !r.missCount) {
+      h += '<div class="sub">Each timed order finished within five minutes of the estimate.</div>';
+    } else if (r.belowCount) {
+      h += '<div class="sub">' + plural(r.belowCount, 'order') + ' below your shift pace.</div>';
+    } else h += '<div class="sub">' + (r.n ? 'No timed orders fell below your shift pace.' : 'No individual orders had enough timing data to review.') + '</div>';
+    h += '<details><summary>How the orders compared</summary>';
+    if (!r.n) h += '<p class="foot">Orders need both individual timing and pay to be ranked.</p>';
     else if (!r.belowCount) h += '<p class="foot">No individually timed orders below your shift rate.</p>';
     else r.below.forEach(function (o) {
       h += '<div class="li"><div class="grow"><div class="t">' + esc(o.name) + '</div><div class="s">' +
@@ -360,36 +491,50 @@
           (o.delta > 0 ? 'slower' : 'faster') + '</div></div></div>';
       });
     }
-    return h + '</div>';
+    return h + '</details></div>';
   }
 
   function todayView() {
     var t = D.days[D.days.length - 1], live = D.live, ty = typical(), h = '';
     var shiftStrip = live ?
       '<section class="shift-strip live-summary' + (live.onBreak ? ' paused' : '') + '" aria-label="Current shift">' +
-      '<div class="status"><span class="pulse" aria-hidden="true"></span><span class="shift-zone">' + (live.onBreak ? 'On break' : 'On shift') + (live.zone ? ' &middot; ' + esc(live.zone) : '') + '</span></div>' +
-      '<strong class="shift-total r">' + m2(live.net) + ' net</strong>' +
+      '<div class="status"><span class="pulse" aria-hidden="true"></span><span class="shift-zone">' + (stale ? 'Saved shift' : live.onBreak ? 'On break' : 'On shift') + (live.zone ? ' &middot; ' + esc(live.zone) : '') + '</span></div>' +
+      '<strong class="shift-total r">' + m2(live.net) + ' est.</strong>' +
       '<div class="stamp"><span class="r" id="live-timer">' + clockDur(liveHours()) + '</span> online &middot; since ' + clock(live.start) + '</div>' +
       '<div class="stamp shift-rate r">' + m2(live.rate) + '/hr</div></section>' : '';
 
-    h += '<div ' + xAttrs('day', 'card hero') + ' aria-label="Net pay today ' + m2(t.net) + ', online ' + hm(t.hours) + ', ' + dlv(t.deliveries) + '. Tap for details."><svg class="route" aria-hidden="true" viewBox="0 0 210 136" fill="none"><path d="M19 124C20 88 116 120 109 83S139 34 183 32M57 134C67 107 147 122 145 83S172 47 210 50M5 91C6 62 74 88 77 51S111 14 181 4" stroke="#618374" stroke-width="1"/><path class="route-guide" d="M59 120C77 107 114 106 110 87S130 43 182 32" stroke="#c0d2aa" stroke-width="2" stroke-linecap="round"/><circle cx="59" cy="120" r="4" fill="#e6d1ad"/><circle cx="182" cy="32" r="7" fill="#e6d1ad"/><circle cx="182" cy="32" r="2.6" fill="#183d30"/></svg>' +
-      '<div class="hero-content"><div class="ch"><span class="eyebrow">Net pay today</span><span class="coach-tag">Coach ' + (D.coach.on ? 'on' : 'off') + (D.coach.coinFlip ? ' &middot; coin flip' : '') + '</span>' + CHEV + '</div>' +
-      '<strong class="amount r">' + m2(t.net) + '</strong><p class="hero-foot">' + (ty ? 'Typical day: ' + m0(ty.net) + ' net' : 'After driving costs') + '</p>' +
-      '<div class="hero-metrics"><div><small>Online time</small><b class="r">' + hm(t.hours) + '</b></div><div><small>Net per hour</small><b class="r">' +
-      (t.hours ? m2(t.rate) : '&ndash;') + '</b></div><div><small>Deliveries</small><b class="r">' + t.deliveries + '</b></div></div>' +
-      xPart('<dl class="kv">' + kv('Gross pay', m2(t.gross)) + kv('Gas and wear', m2(t.gross - t.net)) +
+    var estimated = live && live.day === t.day;
+    var review = lastShiftReviewCard();
+    var busy = t.hours || t.deliveries || t.gross;
+    var cost = t.gross - t.net;
+    var route = '<svg class="route" viewBox="0 0 200 145" fill="none" aria-hidden="true">' +
+      '<g stroke="#9bf2ce" stroke-opacity=".15" stroke-width="1.2"><path d="M39 94 81 77 68 39 116 17 142 71 207 39M69 137 57 111 120 83 152 132M190 128 136 26M42 72 121 36 159 18 177 53M102 119 204 69M84 76 115 61M155 140 216 106M162 43 213 23M113 130 207 85"/>' +
+      '<path stroke-width="5" d="M204 13C159 37 174 74 122 79S88 124 54 123"/></g>' +
+      '<path class="route-guide" d="M53 98 98 78Q104 75 109 85L113 92Q117 99 124 96L162 78Q167 76 163 69L151 46" stroke="#86eabc" stroke-width="3" stroke-linecap="round"/>' +
+      '<circle cx="53" cy="98" r="5" fill="#103932" stroke="#c9ffe3" stroke-width="3"/><path d="M151 56Q139 45 139 39a12 12 0 0 1 24 0Q163 45 151 56Z" fill="#ffc578"/><circle cx="151" cy="39" r="4" fill="#15493e"/></svg>';
+    h += '<div ' + xAttrs('day', 'card hero' + (Math.abs(t.net) >= 1000 ? ' large-amount' : '')) + ' aria-label="' + (estimated ? 'Estimated ' : '') + 'Net pay ' + m2(t.net) + ', ' +
+      (t.hours ? m2(t.rate) + ' per online hour, ' : '') + hm(t.hours) + ' online. Pay breakdown">' + route +
+      '<div class="hero-content"><div class="ch"><span class="eyebrow">' + (estimated ? 'Estimated net pay' : 'Net after costs') +
+      '</span><span class="coach-tag">Coach ' + (D.coach.on ? 'on' : 'off') + '</span>' + CHEV + '</div>' +
+      '<strong class="amount r">' + m2(t.net) + '</strong><p class="hero-foot">' + (busy ?
+        m2(t.gross) + ' gross &minus; ' + m2(cost) + (estimated ? ' est. costs' : ' vehicle costs') : 'Start a shift to track pay and costs.') + '</p>' +
+      '<div class="hero-metrics"><div><small>Net / online hr</small><b class="r">' + (t.hours ? m2(t.rate) : '&ndash;') +
+      '</b></div><div><small>Online time</small><b class="r">' + hm(t.hours) + '</b></div><div><small>Deliveries</small><b class="r">' + t.deliveries + '</b></div></div>' +
+      xPart('<dl class="kv">' + kv('Gross pay', m2(t.gross)) + kv('Estimated fuel and wear', m2(cost)) +
         kv('Net per delivery', t.deliveries ? m2(t.net / t.deliveries) : '&ndash;') +
-        (ty ? kv('Typical online time', hm(ty.hours)) + kv('Typical net per hour', m2(ty.rate)) + kv('Dash days in comparison', ty.n) : '') + '</dl>') + '</div></div>';
+        (ty ? kv('Typical day', m2(ty.net)) + kv('Typical online time', hm(ty.hours)) + kv('Typical net per hour', m2(ty.rate)) + kv('Days compared', ty.n) : '') +
+        kv('Coach setting', D.coach.coinFlip ? 'Daily coin flip' : 'Manual') + '</dl>') + '</div></div>';
     h += shiftStrip + '<div class="dashboard-grid"><div class="dashboard-main">';
     if (D.checks.count) {
       h += '<div class="card glass"><div class="ch" style="color:var(--warn)">' + ICON.warn + plural(D.checks.count, 'row') + ' in the sheet ' + (D.checks.count === 1 ? 'needs' : 'need') + ' a look</div>' +
         '<div class="sub">' + D.checks.first.map(esc).join('<br><br>') + (D.checks.count > D.checks.first.length ? '<br><br>The Dashboard tab lists the rest.' : '') + '</div></div>';
     }
 
-    h += '<div class="card glass chart' + (daySel != null ? ' picked' : '') + '"><div class="ch" style="color:var(--pay)">' + ICON.pay + 'Net pay<span class="aside">Last 14 days</span></div><div class="readout">' + readoutHtml() + '</div>' + barChart() + '</div>';
+    if (!live) h += review;
+    if (D.days.some(function (day) { return day.hours || day.gross; })) h += '<div class="card glass chart' + (daySel != null ? ' picked' : '') + '"><div class="ch" style="color:var(--pay)">' + ICON.pay + 'Daily net<span class="aside">Last 14 days</span></div><div class="readout" aria-live="polite">' + readoutHtml() + '</div>' + barChart() + '</div>';
 
-    var review = lastShiftReviewCard();
-    var next = nextDashCard();
+    else h += '<div class="msg"><h2>Your first shift</h2><p>When you go online, say Dash Shift to start tracking. End the shift to see your review.</p></div>';
+    var next = D.shifts.length && !stale ? nextDashCard() : '';
     var a = D.thisWeek, b = D.lastWeek;
     if (a.hours || b.hours) {
       var d = a.rate - b.rate, mx = Math.max(a.rate, b.rate, 1);
@@ -405,10 +550,10 @@
             .map(function (r) { return '<span>' + r[0] + '</span><span>' + r[1] + '</span><span>' + r[2] + '</span>'; }).join('') + '</div>') + '</div>';
     }
 
-    h += '</div><aside class="dashboard-aside" aria-label="Planning and totals">' + next + review;
+    h += '</div><aside class="dashboard-aside" aria-label="Planning and totals">' + (live ? review : '') + next;
     var A = D.all;
-    h += '<div class="sec">All time</div><div class="list all-time">' +
-      li('Net per online hour', m2(A.rate) + '/hr') + li('Net pay', m2(A.net)) + li('Gross pay', m2(A.gross)) + li('Gas and wear', m2(A.cost)) +
+    if (A.hours || A.deliveries) h += '<div class="sec">Completed shifts</div><div class="list all-time">' +
+      li('Net per online hour', A.hours ? m2(A.rate) + '/hr' : 'No hours yet') + li('Net pay', m2(A.net)) + li('Gross pay', m2(A.gross)) + li('Gas and wear', m2(A.cost)) +
       li('Online', hm(A.hours)) + li('Deliveries', A.deliveries) + li('Offers taken', A.acceptPct == null ? 'None yet' : A.acceptPct + '% of ' + A.offers) + '</div>';
     h += '<div style="text-align:center"><button type="button" class="link" id="change-token">Change dashboard token</button></div></aside></div>';
     return h;
@@ -421,15 +566,15 @@
   function li(k, v) { return '<div class="li"><span class="grow">' + k + '</span><span class="val">' + v + '</span></div>'; }
   function liveHours() {
     var L = D && D.live; if (!L) return 0;
-    return L.hours + (L.onBreak ? 0 : Math.max(0, Date.now() - D.now) / 3600000);
+    return L.hours + (stale || L.onBreak ? 0 : Math.max(0, Date.now() - D.now) / 3600000);
   }
   function readoutHtml() {
     if (daySel == null) {
       var total = D.days.reduce(function (a, x) { return a + x.net; }, 0);
-      return '<div class="lab">Total</div><div class="big">' + m0(total) + '</div><div class="more">' + esc(dayName(D.days[0].day)) + ' to ' + esc(dayName(D.days[D.days.length - 1].day)) + '. Tap a day for details.</div>';
+      return '<div class="lab">Total</div><div class="big">' + (D.live ? 'Est. ' : '') + m2(total) + '</div><div class="more">' + esc(dayName(D.days[0].day)) + ' to ' + esc(dayName(D.days[D.days.length - 1].day)) + ' &middot; Select a day</div>';
     }
     var x = D.days[daySel];
-    return '<div class="lab">' + esc(dayName(x.day, true)) + '</div><div class="big">' + m0(x.net) + '</div><div class="more">' + (x.hours > 0 ?
+    return '<div class="lab">' + esc(dayName(x.day, true)) + '</div><div class="big">' + (D.live && x.day === D.live.day ? 'Est. ' : '') + m2(x.net) + '</div><div class="more">' + (x.hours > 0 ?
       hm(x.hours) + ' online, ' + m2(x.rate) + '/hr, ' + dlv(x.deliveries) + (x.coach ? ', coach ' + (x.coach === 'both' ? 'on and off' : x.coach) : '') : 'No shifts') + '</div>';
   }
   function barChart() {
@@ -469,29 +614,30 @@
     });
     var thisWeek = weekOf(D.today).toDateString();
     if (L) {
-      h += '<div class="sec">Right now</div><div class="list shift-history"><div class="li icon"><span class="badge now">' + esc((L.zone || '•').charAt(0)) + '</span><div class="grow"><div class="t">' + (L.onBreak ? 'On break' : 'On shift') + '<span class="cap">Live</span></div>' +
+      h += '<div class="sec">Right now</div><div class="list shift-history"><div class="li icon"><span class="badge now">' + esc((L.zone || '•').charAt(0)) + '</span><div class="grow"><div class="t">' + (stale ? 'Saved shift' : L.onBreak ? 'On break' : 'On shift') + '<span class="cap">Est.</span></div>' +
         '<div class="s">Since ' + clock(L.start) + (L.zone ? ' in ' + esc(L.zone) : '') + ', ' + dlv(L.deliveries) + '</div></div>' +
         '<div class="end"><div class="r">' + m2(L.net) + '</div><div class="s">' + m2(L.rate) + '/hr</div></div></div></div>';
     }
+    if (D.lastShiftReview && D.shifts.length) h += lastShiftReviewCard();
     groups.forEach(function (g) {
       var label = g.start.toDateString() === thisWeek ? 'This week' : 'Week of ' + g.start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-      h += '<div class="sec"><span>' + label + '</span><span>' + m0(g.net) + ' net in ' + hm(g.hours) + '</span></div><div class="list shift-history">';
+      h += '<div class="sec"><span>' + label + '</span><span>' + m2(g.net) + ' &middot; ' + (g.hours ? m2(g.net/g.hours) + '/hr' : hm(g.hours)) + '</span></div><div class="list shift-history">';
       g.list.forEach(function (s) {
         var z = s.zones.length ? s.zones.join(', then ') : '';
-        h += '<div ' + xAttrs('shift' + s.start, 'li icon') + '><span class="badge" aria-hidden="true">' + esc((z || '•').charAt(0)) + '</span><div class="grow"><div class="t">' + esc(dayName(s.day)) + '</div>' +
-          '<div class="s">' + clock(s.start) + ' to ' + clock(s.end) + (z ? ' in ' + esc(z) : '') + '</div>' +
-          '<div class="s"><span class="ring-ic' + (s.coachOn ? ' on' : '') + '"></span>Coach ' + (s.coachOn ? 'on' : 'off') + ', ' + hm(s.hours) + ', ' + dlv(s.deliveries) + (s.miles ? ', ' + s.miles + ' mi' : '') + '</div></div>' +
+        h += '<div ' + xAttrs('shift' + s.start, 'li icon') + '><span class="badge" aria-hidden="true">' + '<small>' + dayDate(s.day).toLocaleDateString('en-US',{month:'short'}) + '</small>' + dayDate(s.day).getDate() + '</span><div class="grow"><div class="t">' + esc(z || 'Shift') + '</div>' +
+          '<div class="s">' + esc(dayName(s.day)) + ' &middot; ' + hm(s.hours) + '</div>' +
+          '<div class="s"><span class="ring-ic' + (s.coachOn ? ' on' : '') + '"></span>Coach ' + (s.coachOn ? 'on' : 'off') + ' &middot; ' + dlv(s.deliveries) + '</div></div>' +
           '<div class="end"><div class="r">' + m2(s.net) + '</div><div class="s">' + m2(s.rate) + '/hr</div></div>' + CHEV +
-          xPart('<dl class="kv">' + kv('Gross pay', m2(s.gross)) + kv('Gas and wear', m2(s.gross - s.net) + (s.miles ? ', ' + s.miles + ' mi' : '')) +
+          xPart('<dl class="kv">' + kv('Shift',clock(s.start) + ' – ' + clock(s.end)) + kv('Gross pay', m2(s.gross)) + kv('Estimated costs', m2(s.gross - s.net)) + kv(s.milesEstimated == null ? 'Miles' : s.milesEstimated ? 'Estimated miles' : 'Odometer miles', s.miles) +
             kv('Net pay', m2(s.net)) + kv('Online', hm(s.hours)) + kv('Net per delivery', s.deliveries ? m2(s.net / s.deliveries) : '–') +
             kv('Gross per hour', s.hours ? m2(s.gross / s.hours) : '–') + '</dl>') + '</div>';
       });
       h += '</div>';
     });
-    return h + '<p class="foot">Net is pay minus gas and wear on the miles you drove.</p>';
+    return h + '<p class="foot">Weekly totals include the closed shifts shown here. Net subtracts estimated vehicle costs. Online hours exclude breaks.</p>';
   }
 
-  /* ---------- Suggested next shift ---------- */
+  /* ---------- A time to try ---------- */
   // Scores every time slot (overnight left out) by how much an hour there would teach: a slot under the minimum
   // hours still runs on the starting target, and the experiment needs coach-on and coach-off time in the same slot.
   // Today's coin flip is never looked at, so where you dash cannot lean toward one side of the experiment.
@@ -546,7 +692,7 @@
   function pickWhy(x) {
     var why = [], m = D.minSlotHours;
     if (x.h === 0) why.push('You have no time at ' + x.key.toLowerCase() + ' yet.');
-    else if (x.thin > 0) why.push('The coach still uses your starting target here: ' + hm(m - x.h) + ' more and it uses your own number.');
+    else if (x.thin > 0) why.push('Another ' + hm(m - x.h) + ' here would give you a stronger comparison.');
     var tot = x.e.on + x.e.off;
     if (tot === 0) { if (x.h > 0) why.push('The experiment has no time here yet.'); }
     else if (Math.min(x.e.on, x.e.off) < 1) why.push('The experiment cannot compare coach on and off here yet.');
@@ -555,7 +701,7 @@
     return why.join(' ') || 'More hours here sharpen your numbers.';
   }
   function nextDashCard() {
-    if (!D.slots) return '';
+    if (!D.slots || !D.slots.length) return '';
     var P = dashPicks();
     if (!P.length) return '';
     function where(x) {
@@ -566,9 +712,9 @@
     var more = P.slice(1, 3).map(function (x) {
       return '<div class="np"><div class="t">' + esc(pickWhen(x)) + where(x) + '</div><div class="s">' + esc(pickWhy(x)) + '</div></div>';
     }).join('');
-    return '<div ' + xAttrs('next', 'suggestion') + '><div class="ch">' + ICON.cal + 'Suggested next shift' + CHEV + '</div>' +
+    return '<div ' + xAttrs('next', 'suggestion') + '><div class="ch">' + ICON.cal + 'A time to try' + CHEV + '</div>' +
       '<div class="nd">' + esc(pickWhen(top)) + '</div><div class="ndw">' + esc(top.key) + (z ? ' in ' + esc(z.name) : '') + '</div>' +
-      '<div class="sub">' + (z ? (z.h ? hm(z.h) + ' logged' : 'No time logged yet') + ' in this time slot.' : 'Based on your logged shifts.') + '</div>' +
+      '<div class="sub">' + (z ? (z.h ? hm(z.h) + ' logged' : 'No time logged yet') + ' in this time slot. More hours here would help compare shifts.' : 'A gap in your shift history.') + '</div>' +
       xPart('<div class="sub" style="margin-bottom:12px">' + esc(pickWhy(top)) + '</div><div class="sec" style="margin:0 0 6px">Other times</div>' + more +
         '<div class="sub" style="font-size:13px;margin-top:10px">Picked without looking at today\'s coin flip, so where you dash never leans the experiment one way.</div>') + '</div>';
   }
@@ -587,37 +733,46 @@
     var shown = slots.filter(function (x) { return x.hours >= 1; }).map(function (x) { return x.rate; });
     var lo = Math.min.apply(null, shown), hi = Math.max.apply(null, shown);
     function bin(v) { return hi - lo < 0.01 ? 3 : 1 + Math.min(4, Math.floor(5 * (v - lo) / (hi - lo))); }
+    var ranked = slots.filter(function (x) { return x.hours >= D.minSlotHours; }).sort(function (a,b) { return b.rate - a.rate; });
+    var best = ranked[0];
+    if (best) {
+      h += '<section class="card spotlight"><div class="ch">' + ICON.rate + 'Highest recorded rate</div>' +
+        '<div class="t">' + esc(best.name) + '</div><div class="big">' + m2(best.rate) + '<small>/online hr</small></div>' +
+        '<div class="sub">' + hm(best.hours) + ' logged &middot; ' + dlv(best.deliveries) + '<br>Comparing slots with at least ' + D.minSlotHours + ' hours.</div></section>';
+    } else h += '<div class="msg"><h2>Building your time map</h2><p>Finish ' + D.minSlotHours + ' hours in a time slot to include it in the ranking. You can compare early results below after one hour.</p></div>';
     var anyThin = false;
-    h += '<div class="card glass"><div class="ch" style="color:var(--rate)">' + ICON.rate + 'Net per hour by time slot</div>' +
-      '<div class="sub" style="margin-bottom:12px">The bar the coach measures each offer against.</div>' +
+    h += '<div class="card glass map"><div class="ch" style="color:var(--rate)">' + ICON.rate + 'Net per hour by time slot</div>' +
+      '<div class="sub" style="margin-bottom:12px">Past net pay after vehicle costs. Darker cells earned more. Select a slot for details.</div>' +
       '<div class="heat"><div></div><div class="hd">Mon to Thu</div><div class="hd">Fri to Sun</div>';
     SLOTS.forEach(function (sl) {
       h += '<div class="slot">' + sl[0] + '<small>' + sl[1] + '</small></div>';
       ['Weekday', 'Weekend'].forEach(function (w) {
         var k = w + ' ' + sl[0].toLowerCase(), x = by[k], sel = cellSel === k ? ' sel' : '';
-        if (!x || x.hours < 1) { h += '<button type="button" class="cell none' + sel + '" data-cell="' + k + '"><span>' + (x ? hm(x.hours) + ', too little' : 'No time yet') + '</span></button>'; return; }
+        if (!x || x.hours < 1) { h += '<button type="button" class="cell none' + sel + '" aria-pressed="' + !!sel + '" aria-label="' + esc(k) + ', under one hour" data-cell="' + k + '"><span>' + (x && x.hours ? 'Under 1 hr' : 'No hours') + '</span></button>'; return; }
         var n = 6 - bin(x.rate), thin = x.hours < D.minSlotHours;   // heat-1, the darkest blue, is the best pay
         anyThin = anyThin || thin;
-        h += '<button type="button" class="cell' + (n >= 3 ? ' ink' : '') + (thin ? ' thin' : '') + sel + '" data-cell="' + k + '" style="background:var(--heat-' + n + ')" aria-label="' + esc(w + ' ' + sl[0]) + ': ' + m2(x.rate) + ' an hour over ' + hm(x.hours) + '">' +
+        h += '<button type="button" class="cell' + (n >= 3 ? ' ink' : '') + (thin ? ' thin' : '') + sel + '" aria-pressed="' + !!sel + '" data-cell="' + k + '" style="background:var(--heat-' + n + ')" aria-label="' + esc(w + ' ' + sl[0]) + ': ' + m2(x.rate) + ' an hour over ' + hm(x.hours) + '">' +
           '<b>' + m2(x.rate) + '</b><span>' + hm(x.hours) + '</span></button>';
       });
     });
-    h += '</div><div class="legend"><span class="r">' + (shown.length ? m0(lo) : '') + '</span><span class="ramp"><i style="background:var(--heat-5)"></i><i style="background:var(--heat-4)"></i><i style="background:var(--heat-3)"></i><i style="background:var(--heat-2)"></i><i style="background:var(--heat-1)"></i></span><span class="r">' + (shown.length ? m0(hi) + ' an hour' : '') + '</span></div>';
-    if (anyThin) h += '<div class="legend"><span class="dash-sw"></span>Under ' + D.minSlotHours + ' hours: the coach still uses your starting target.</div>';
-    if (cellSel && by[cellSel]) { var c = by[cellSel]; h += '<div class="sub" style="margin-top:10px">' + esc(cellSel) + ': ' + dlv(c.deliveries) + ' in ' + hm(c.hours) + ' online, ' + m2(c.rate) + '/hr net.</div>'; }
+    h += '</div>';
+    if (shown.length) h += '<div class="legend"><span class="r">' + (shown.length ? m0(lo) : '') + '</span><span class="ramp"><i style="background:var(--heat-5)"></i><i style="background:var(--heat-4)"></i><i style="background:var(--heat-3)"></i><i style="background:var(--heat-2)"></i><i style="background:var(--heat-1)"></i></span><span class="r">' + (shown.length ? m0(hi) + ' an hour' : '') + '</span></div>';
+    if (anyThin) h += '<div class="legend"><span class="dash-sw"></span>Under ' + D.minSlotHours + ' hours. Treat these rates as early estimates.</div>';
+    if (cellSel && (!by[cellSel] || by[cellSel].hours < 1)) h += '<p class="sub" role="status">' + esc(cellSel) + ' needs one hour before a rate appears.</p>';
+    else if (cellSel && by[cellSel]) { var c = by[cellSel]; h += '<div class="sub" role="status" style="margin-top:10px">' + esc(cellSel) + ': ' + dlv(c.deliveries) + ' in ' + hm(c.hours) + ' online, ' + m2(c.rate) + '/hr net.</div>'; }
     h += '</div>';
 
     if (zones.length) {
       h += '<div class="sec">Zones</div><div class="tiles">';
       zones.forEach(function (z) {
-        h += '<div class="tile glass"><div class="zn">' + esc(z.name) + '</div><div class="big">' + (z.hours > 0 ? m2(z.rate) : '–') + '<small>/hr</small></div>' +
-          '<div class="drv">' + (z.drive ? 'With the drive <b>' + (z.rateWithDrive4h == null ? '–' : m2(z.rateWithDrive4h)) + '</b>' : 'No drive from home') + '</div><dl>' +
+        h += '<div class="tile glass"><div class="zn">' + esc(z.name) + '</div><div class="big">' + (z.hours >= 0.25 && z.offersPerHour != null ? m2(z.rate) : '–') + '<small>/hr</small></div>' +
+          '<div class="drv">' + (z.drive ? 'Est. with drive <b>' + (z.rateWithDrive4h == null ? '–' : m2(z.rateWithDrive4h)) + '</b>' : 'No drive entered') + '</div><dl>' +
           '<dt>Online</dt><dd>' + hm(z.hours) + '</dd><dt>Deliveries</dt><dd>' + z.deliveries + '</dd>' +
           '<dt>Offers per hour</dt><dd>' + (z.offersPerHour == null ? '–' : z.offersPerHour) + '</dd><dt>Offers taken</dt><dd>' + (z.acceptPct == null ? '–' : z.acceptPct + '%') + '</dd>' +
           '<dt>Average pay</dt><dd>' + (z.avgPay == null ? '–' : m2(z.avgPay)) + '</dd><dt>Pay per mile</dt><dd>' + (z.perMile == null ? '–' : m2(z.perMile)) + '</dd>' +
           '<dt>Next order wait</dt><dd>' + (z.recovery == null ? '–' : Math.round(z.recovery) + ' min') + '</dd>' + (z.drive ? '<dt>Drive from home</dt><dd>' + z.drive.min + ' min</dd>' : '') + '</dl></div>';
       });
-      h += '</div><p class="foot">' + (zones.some(function (z) { return z.drive; }) ? 'With the drive counts the trip from home and back on a 4-hour shift. ' : '') + 'Next order wait is the typical time from a drop-off to your next accepted order.</p>';
+      h += '</div><p class="foot">' + (zones.some(function (z) { return z.drive; }) ? 'Drive estimates include the round trip from home on a four-hour shift. ' : '') + 'Next order wait is the typical time from a drop-off to your next accepted order.</p>';
     }
 
     if (D.places) {
@@ -673,31 +828,40 @@
   /* ---------- Experiment ---------- */
   function proofView() {
     var P = D.proof, h = '';
-    h += '<div ' + xAttrs('helping', 'card glass') + '><div class="ch" style="color:var(--rate)">' + ICON.flask + 'Is the coach helping?' + CHEV + '</div><div class="verdict">' + esc(P.headline) + '</div><div class="sub">' + esc(P.detail) + '</div><div class="cmp" style="margin-top:16px">';
-    var mx = Math.max(P.off.rate, P.on.rate, 1);
-    [['Coach on', P.on, 'var(--rate)'], ['Coach off', P.off, 'var(--base)']].forEach(function (g) {
-      h += '<div><div class="row1"><span>' + g[0] + ', ' + hm(g[1].hours) + '</span><span class="r">' + (g[1].hours > 0 ? m2(g[1].rate) + '/hr' : 'No time yet') + '</span></div>' +
-        '<div class="track"><div class="fill" style="width:' + (g[1].hours > 0 ? Math.max(0, 100 * g[1].rate / mx).toFixed(1) : 0) + '%;background:' + g[2] + '"></div></div></div>';
-    });
-    h += '</div>' + xPart('<div class="sub">' + (P.since ? 'Counting dash days since ' + esc(dayName(P.since)) + '. ' : '') +
-      'A coin flip turns the coach on or off for each dash day, so both sides share the same weather and holidays. Each bar is net pay per online hour on those days.</div>') + '</div>';
-
-    h += '<div ' + xAttrs('lift', 'card glass') + '><div class="ch" style="color:var(--rate)">' + ICON.rate + 'Lift, matched by time slot' + CHEV + '</div>';
-    if (P.lift == null) h += '<div class="sub">Needs at least an hour in the same time slot with the coach off and with it on.</div></div>';
-    else {
-      h += '<div class="big">' + (P.lift >= 0 ? '+' : '−') + m2(Math.abs(P.lift)) + '<small>/hr</small></div><div class="sub">Coach-on hours against coach-off hours in the same time slots, ' + hm(P.liftHours) + ' matched.</div>';
-      if (P.lo != null) {
-        var a = Math.min(P.lo, 0, P.lift), b = Math.max(P.hi, 0, P.lift), pad = (b - a) * 0.12 || 1; a -= pad; b += pad;
+    var days = P.nOn + P.nOff;
+    var measured = P.lift != null;
+    var range = measured && P.lo != null && P.hi != null;
+    h += '<section class="card spotlight"><div class="ch">' + ICON.flask + 'Matched change in net pay</div>';
+    if (measured) {
+      h += '<div class="big">' + (P.lift > 0 ? '+' : '') + m2(P.lift) + '<small>/online hr</small></div>' +
+        '<div class="t">' + esc(P.headline) + '</div><div class="sub">' + hm(P.liftHours) + ' matched across similar time slots.</div>';
+      if (range) {
+        var a = Math.min(P.lo, 0, P.lift), b = Math.max(P.hi, 0, P.lift), pad = (b - a) * 0.15 || 1; a -= pad; b += pad;
         var pos = function (v) { return (100 * (v - a) / (b - a)).toFixed(2) + '%'; };
-        h += '<div class="range" role="img" aria-label="Likely range ' + m2(P.lo) + ' to ' + m2(P.hi) + ' an hour"><div class="axis"></div>' +
+        h += '<div class="range" role="img" aria-label="90 percent interval ' + m2(P.lo) + ' to ' + m2(P.hi) + ' per hour"><div class="axis"></div>' +
           '<div class="span" style="left:' + pos(P.lo) + ';width:calc(' + pos(P.hi) + ' - ' + pos(P.lo) + ')"></div>' +
           '<div class="zero" style="left:' + pos(0) + '"></div><div class="zl" style="left:' + pos(0) + '">no change</div><div class="pt" style="left:' + pos(P.lift) + '"></div></div>' +
-          xPart('<div class="sub">The dark marker is your lift so far. The blue bar is the 90% likely range from resampling your days; while it covers "no change", the gap could be luck.' +
-            (P.luck != null ? ' Luck check: how often re-flipping the coins on paper gives a gap this big when the coach makes no difference. Under 5% means it is unlikely to be luck.' : '') + '</div>') + '</div>';
-        h += '<div class="list glass">' + li('Likely range', (P.lo >= 0 ? '+' : '') + m2(P.lo) + ' to ' + (P.hi >= 0 ? '+' : '') + m2(P.hi)) + (P.luck != null ? li('Luck check', esc(P.luck)) : '') + '</div>';
-      } else h += xPart('<div class="sub">Each coach-on hour is compared with coach-off hours in the same time slot (weekday dinner with weekday dinner), so busy and slow times do not tilt the result.</div>') + '</div>';
+          '<div class="sub">90% range &nbsp; <b>' + m2(P.lo) + ' to ' + m2(P.hi) + '/hr</b></div>';
+      }
+    } else {
+      h += '<div class="t">' + (days ? 'Waiting for a match' : 'No shifts to compare yet') + '</div>' +
+        '<div class="sub">Log at least an hour in the same time slot with the coach on and off. The comparison will appear here.</div>';
     }
-    h += '<p class="foot">Hours and pay only: nothing here shows what the coach said about a single offer, which keeps coach-off days honest. The Dashboard tab in the sheet has the full breakdown.</p>';
+    h += '</section><div class="card"><div class="ch">All experiment hours</div><div class="sub">These averages include unmatched shifts.</div><div class="cmp">';
+    var mx = Math.max(P.off.rate, P.on.rate, 1);
+    [['Coach on',P.on,P.nOn,'var(--rate)'],['Coach off',P.off,P.nOff,'var(--base)']].forEach(function(g){
+      h += '<div><div class="row1"><span><b>' + g[0] + '</b> &middot; ' + plural(g[2], 'day') + '<br>' + hm(g[1].hours) + ' online</span><span class="r">' +
+        (g[1].hours ? m2(g[1].rate) + '/hr' : '–') + '</span></div>' +
+        (P.off.rate >= 0 && P.on.rate >= 0 ? '<div class="track"><div class="fill" style="width:' +
+          (100 * g[1].rate / mx).toFixed(1) + '%;background:' + g[3] + '"></div></div>' : '') + '</div>';
+    });
+    h += '</div></div><div ' + xAttrs('lift','card') + '><div class="ch">How to read this' + CHEV + '</div><div class="sub">' +
+      (range && P.lo <= 0 && P.hi >= 0 ? 'The range includes zero. More matched days will help tell whether the coach makes a difference.' :
+        'Matching compares net pay per online hour in the same time slots, like weekday dinners.') + '</div>' +
+      xPart('<div class="sub">' + (P.since ? 'Counting days since ' + esc(dayName(P.since)) + '. ' : '') +
+        (D.coach.coinFlip ? 'A daily coin flip sets the coach. ' : 'The coach is set manually. Differences may reflect when you turned it on. ') +
+        (range ? 'The orange marker shows the matched change. The green band shows a 90% range from resampling days. ' : '') +
+        (P.luck != null && D.coach.coinFlip ? 'Reassigning days by chance produced a difference this large in ' + esc(P.luck) + ' of trials.' : '') + '</div>') + '</div>';
     return h;
   }
 
@@ -709,15 +873,16 @@
     document.getElementById('kicker').textContent = sub === 'places' ? 'Restaurant history' : KICKERS[tab];
     var when = document.getElementById('when');
     if (sub) when.innerHTML = '<button type="button" class="back" id="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>' + TITLES[tab] + '</button>';
-    else when.textContent = dayDate(D.today).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    else when.textContent = dayName(D.today, true);
     var screen = sub || tab, entering = screen !== paintedScreen;
     paintedScreen = screen;
     view.classList.remove('view-enter');
+    view.dataset.screen = screen;
     view.innerHTML = sub === 'places' ? placesView() : tab === 'today' ? todayView() : tab === 'shifts' ? shiftsView() : tab === 'times' ? timesView() : proofView();
     if (entering) view.classList.add('view-enter');
-    document.getElementById('updated').textContent = 'Updated ' + clock(D.now);
+    document.getElementById('updated').textContent = (stale ? 'Saved ' : 'Updated ') + clock(D.now);
     clearInterval(liveTimer);
-    if (D.live && !D.live.onBreak) liveTimer = setInterval(function () { var el = document.getElementById('live-timer'); if (el) el.textContent = clockDur(liveHours()); }, 20000);
+    if (!stale && D.live && !D.live.onBreak) liveTimer = setInterval(function () { var el = document.getElementById('live-timer'); if (el) el.textContent = clockDur(liveHours()); }, 20000);
   }
   document.querySelectorAll('nav.tabs button').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -743,11 +908,18 @@
     else return;
     e.preventDefault(); buttons[i].focus(); buttons[i].click();
   });
+  function refocus(el, key) {
+    var value = el.getAttribute(key);
+    render();
+    [].forEach.call(view.querySelectorAll('[' + key + ']'), function (node) {
+      if (node.getAttribute(key) === value) node.focus({preventScroll:true});
+    });
+  }
   view.addEventListener('click', function (e) {
     var col = e.target.closest('.col'), z = e.target.closest('[data-zone]'), c = e.target.closest('[data-cell]');
-    if (col) { var i = +col.getAttribute('data-i'); daySel = daySel === i ? null : i; render(); }
-    else if (z) { zoneSel = z.getAttribute('data-zone'); cellSel = null; render(); }
-    else if (c) { var k = c.getAttribute('data-cell'); cellSel = cellSel === k ? null : k; render(); }
+    if (col) { var i = +col.getAttribute('data-i'); daySel = daySel === i ? null : i; refocus(col, 'data-i'); }
+    else if (z) { zoneSel = z.getAttribute('data-zone'); cellSel = null; refocus(z, 'data-zone'); }
+    else if (c) { var k = c.getAttribute('data-cell'); cellSel = cellSel === k ? null : k; refocus(c, 'data-cell'); }
     else if (e.target.closest('[data-go]')) { sub = e.target.closest('[data-go]').getAttribute('data-go'); render(); window.scrollTo(0, 0); }
     else if (e.target.closest('[data-psort]')) { placeSort = e.target.closest('[data-psort]').getAttribute('data-psort'); render(); }
     else { var x = e.target.closest('[data-x]'); if (x) toggleX(x); }
@@ -774,18 +946,22 @@
   });
 
   function show(d, fromCache) {
-    D = d;
-    if (!fromCache) daySel = null;
+    D = d; stale = !!fromCache;
+    if (stale) savedNotice();
+    if (!fromCache) { daySel = null; document.getElementById('warn').hidden = true; }
     render();
+  }
+  function savedNotice() {
+    stale = true;
+    var w = document.getElementById('warn');
+    w.textContent = (navigator.onLine === false ? 'Offline' : 'Saved copy') + ' · Figures as of ' + new Date(D.now).toLocaleDateString('en-US',{month:'short',day:'numeric'}) + ', ' + clock(D.now) + '. Refresh for current totals.';
+    w.hidden = false;
   }
   function fail(title, text, detail) {
     lastFailed = true;
     document.getElementById('refresh').classList.remove('busy');
     if (D) {   // keep showing the last numbers, and say why they are not fresh
-      document.getElementById('updated').textContent = 'Not updated, showing ' + clock(D.now);
-      var w = document.getElementById('warn');
-      w.textContent = text + (detail ? ' Details: ' + detail : '');
-      w.hidden = false;
+      savedNotice(); render();
       return;
     }
     view.innerHTML = '<div class="msg"><h2>' + esc(title) + '</h2><p>' + esc(text) + '</p><button type="button" class="btn" id="retry">Try again</button>' +
@@ -797,8 +973,8 @@
     document.getElementById('updated').textContent = '';
     document.getElementById('title').textContent = wrong ? 'Try another token' : 'Welcome';
     view.innerHTML = '<form class="tok" id="tok"><div class="card glass"><div class="sub">' + (wrong ? 'That token did not work. ' : '') +
-      'Your token is in the Settings tab of your TripSift sheet, the same one your Shortcuts use. It stays on this phone.</div></div>' +
-      '<label for="tok-in">Token</label><input id="tok-in" autocomplete="off" autocapitalize="off" spellcheck="false" required>' +
+      'Use the read-only View token in your sheet’s Settings tab. It stays on this phone.</div></div>' +
+      '<label for="tok-in">Token</label><input id="tok-in" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required>' +
       '<button class="btn" type="submit">Show my numbers</button></form>';
     document.getElementById('tok').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -865,8 +1041,9 @@
   function load(attempt) {
     attempt = attempt || 1;
     var btn = document.getElementById('refresh');
-    if (window.PREVIEW_DATA) { show(window.PREVIEW_DATA); return; }
+    if (window.PREVIEW_DATA) { show(window.PREVIEW_DATA, navigator.onLine === false); return; }
     if (!token) { askToken(false); return; }
+    if (navigator.onLine === false) { fail('Offline', 'Reconnect to load your first saved dashboard.'); return; }
     if (loading) return;
     var me = loading = { ctl: window.AbortController ? new AbortController() : null, t0: Date.now(), dropped: false };
     btn.classList.add('busy'); document.getElementById('updated').textContent = 'Updating';
@@ -994,6 +1171,8 @@
     document.querySelectorAll('nav.tabs button').forEach(function (x) { var active = x.getAttribute('data-tab') === tab; x.setAttribute('aria-selected', String(active)); x.tabIndex = active ? 0 : -1; if (active) view.setAttribute('aria-labelledby', x.id); });
   }
   if (window.PREVIEW_DATA) { load(); return; }
+  window.addEventListener('offline', function () { if (D) { savedNotice(); render(); } });
+  window.addEventListener('online', function () { if (token) load(); });
   lsDel(NOSW);
   registerSW();
   // First visit: the link ends in #t=<token>. It stays in the link so Add to Home Screen keeps it.
