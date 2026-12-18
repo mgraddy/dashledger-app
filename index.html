@@ -858,8 +858,17 @@
         (navigator.serviceWorker && navigator.serviceWorker.controller ? 'on' : 'off') + (ios ? ', iOS ' + ios : '') };
     });
   }
+  var shellRegistration = null, lastShellCheck = 0;
+  function refreshShell() {
+    if (!shellRegistration || Date.now() - lastShellCheck < 60000 || navigator.onLine === false) return;
+    lastShellCheck = Date.now();
+    shellRegistration.update().catch(function () {});
+  }
   function registerSW() {
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1')) { try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {} }
+    if (!('serviceWorker' in navigator) || (location.protocol !== 'https:' && location.hostname !== '127.0.0.1')) return;
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
+      shellRegistration = reg; refreshShell();
+    }).catch(function () {});
   }
   document.getElementById('refresh').addEventListener('click', function () { load(); });
 
@@ -899,7 +908,9 @@
     if (e.target.id === 'change-token') { try { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(CACHE); } catch (x) {} token = ''; askToken(false); }
   });
   function wake() {
-    if (document.visibilityState !== 'visible' || !token) return;
+    if (document.visibilityState !== 'visible') return;
+    refreshShell();
+    if (!token) return;
     // A request left hanging while the app was in the background: drop it and ask again.
     if (loading && Date.now() - loading.t0 > 8000) { loading.dropped = true; if (loading.ctl) loading.ctl.abort(); return; }
     if (D && (lastFailed || Date.now() - D.now > 5 * 60000)) load();   // reopened from the home screen
