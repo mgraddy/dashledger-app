@@ -5,7 +5,7 @@
   "background_color": "#e9ece2",
   "theme_color": "#e9ece2",
   "icons": [
-    { "src": "rings-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "rings-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "tripsift-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "tripsift-512.png", "sizes": "512x512", "type": "image/png" }
   ]
 }

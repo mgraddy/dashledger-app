@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-title" content="TripSift">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="rings-180.png">
-<link rel="icon" type="image/png" href="rings-192.png">
+<link rel="apple-touch-icon" href="tripsift-180.png">
+<link rel="icon" type="image/png" href="tripsift-192.png">
 <title>TripSift</title>
 <style>
   :root {
@@ -26,16 +26,17 @@
   }
   *{box-sizing:border-box}
   html{min-height:100%;-webkit-text-size-adjust:100%;scroll-padding-bottom:100px}
+  html{background:var(--bg)}
   body{margin:0;background:var(--bg);color:var(--label);font:15px/1.45 var(--text);min-height:100vh;min-height:100lvh;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
   button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
   :focus-visible{outline:2px solid #286d53;outline-offset:3px}
   .r,.big,.kv dd,.kv3,.li .val,.cell b,.amount{font-variant-numeric:tabular-nums}
-  .wrap{width:min(100%,720px);margin:auto;padding:calc(15px + env(safe-area-inset-top)) max(15px,env(safe-area-inset-right)) 24px max(15px,env(safe-area-inset-left))}
+  .wrap{width:min(100%,720px);margin:auto;padding:calc(29px + env(safe-area-inset-top)) max(15px,env(safe-area-inset-right)) 24px max(15px,env(safe-area-inset-left))}
   .bar-top{min-height:51px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--sep);padding-bottom:12px}
   .identity{display:flex;align-items:center;gap:9px;min-width:0}
-  .mark{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;flex:none;background:#214e3d;color:#f6e8ca}
-  .mark svg{width:22px;height:22px}
-  .brand{font-size:16px;letter-spacing:-.04em;font-weight:800;line-height:1.2}
+  .mark{width:38px;height:38px;display:block;flex:none}
+  .mark svg{display:block;width:100%;height:100%}
+  .brand{font-size:18px;letter-spacing:-.04em;font-weight:800;line-height:1.15}
   .when{color:var(--label-2);font-size:11px;display:block;margin-top:2px}
   .refresh{display:flex;align-items:center;gap:7px;min-height:44px;text-align:right;font-size:11px;color:var(--label-2)}
   .refresh .ic,#ptr{height:44px;width:44px;display:grid;place-items:center;background:var(--card);border:1px solid var(--sep);border-radius:50%;color:var(--tint);flex:none}
@@ -180,7 +181,8 @@
     nav.tabs button{flex-direction:row;justify-content:flex-start;gap:10px;padding:8px 9px;text-align:left;font-size:13px}
     .identity .mark,.identity .brand{display:none}
     .identity .when{font-size:13px;font-weight:650}
-    .rail-title{display:block;font:400 27px/1 var(--serif);letter-spacing:-.05em;padding:0 8px}
+    .rail-title{display:flex;align-items:center;gap:9px;font:750 22px/1 var(--text);letter-spacing:-.04em;padding:0 8px}
+    .rail-title .mark{width:34px;height:34px}
     .rail-kicker{display:block;font-family:var(--text);letter-spacing:.1em;margin-top:6px}
     .rail-note{display:block;margin:auto 8px 0;padding-top:13px;border-top:1px solid var(--sep);color:var(--label-2);font-size:11px}
     .dashboard-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(230px,1fr);gap:16px;align-items:start}
@@ -237,13 +239,35 @@
   }
   @media(max-width:360px){.review.card{padding:14px}}
 
+  /* The phone dock floats above the Home indicator; the desktop keeps its sidebar. */
+  @media(max-width:899px){
+    body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+    html{scroll-padding-top:calc(29px + env(safe-area-inset-top));scroll-padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+    #ptr{top:calc(19px + env(safe-area-inset-top))}
+    nav.tabs{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(9px + env(safe-area-inset-bottom));width:auto;max-width:500px;margin-inline:auto;padding:4px;border:1px solid #c9d0c3;border-radius:31px;background:#fdfbf6;box-shadow:0 5px 20px #1b302329,inset 0 1px 0 #fff}
+    nav.tabs .in{gap:2px;max-width:none}
+    nav.tabs button{min-height:51px;gap:2px;border-radius:25px;font-size:clamp(10px,2.8vw,11px);font-weight:600;color:#49554d}
+    nav.tabs svg{width:22px;height:22px}
+    nav.tabs button[aria-selected=true]{background:#e1ebdf;color:#244d32;font-weight:750}
+    nav.tabs button[aria-selected=true] .off-ic{display:none}
+    nav.tabs button[aria-selected=true] .on-ic{display:block}
+    nav.tabs .on-ic [stroke="#000"]{stroke:#fdfbf6}
+    nav.tabs button.under,nav.tabs button:active{background:#d5e4d3;color:#244d32}
+    nav.tabs button:focus-visible{outline-color:#245d48;outline-offset:-2px}
+    @supports ((-webkit-backdrop-filter:blur(18px)) or (backdrop-filter:blur(18px))){
+      nav.tabs{background:#fdfbf6e8;-webkit-backdrop-filter:blur(18px) saturate(145%);backdrop-filter:blur(18px) saturate(145%)}
+    }
+    @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+      nav.tabs{background:#fdfbf6;-webkit-backdrop-filter:none;backdrop-filter:none}
+    }
+  }
 </style>
 </head>
 <body>
 <div id="ptr" class="glass" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></div>
 <div class="wrap">
   <div class="bar-top">
-    <div class="identity"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 20l5-16m9 16L14 4M12 20v-3m0-4v-2m0-4V5"/></svg></span><div><div class="brand">TripSift</div><span class="when" id="when"></span></div></div>
+    <div class="identity"><span class="mark" aria-hidden="true"><svg viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="#376543"/><path d="M12 14h23L23 27v9" fill="none" stroke="#FAF4E6" stroke-width="4" stroke-linejoin="round"/><path d="M17 20h12" fill="none" stroke="#FAF4E6" stroke-width="3"/></svg></span><div><div class="brand">TripSift</div><span class="when" id="when"></span></div></div>
     <button class="refresh" id="refresh" type="button" aria-label="Refresh">
       <span id="updated">Loading</span>
       <span class="ic glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></span>
@@ -255,10 +279,10 @@
 </div>
 
 <nav class="tabs" aria-label="Sections">
-  <div class="rail-title" aria-hidden="true">TripSift<span class="rail-kicker">The drive log</span></div>
+  <div class="rail-title" aria-hidden="true"><span class="mark" aria-hidden="true"><svg viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="#376543"/><path d="M12 14h23L23 27v9" fill="none" stroke="#FAF4E6" stroke-width="4" stroke-linejoin="round"/><path d="M17 20h12" fill="none" stroke="#FAF4E6" stroke-width="3"/></svg></span><div>TripSift<span class="rail-kicker">The drive log</span></div></div>
   <div class="in glass" role="tablist">
     <button type="button" id="tab-today" role="tab" aria-controls="view" data-tab="today" aria-selected="true" tabindex="0">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></svg>Today</button>
+      <svg class="off-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></svg><svg class="on-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.3 3.8a1 1 0 0 1 1.4 0l8.5 7.4a1 1 0 0 1-1.4 1.5l-.8-.7v7a1 1 0 0 1-1 1h-3.7v-5.3a.7.7 0 0 0-.7-.7h-3.2a.7.7 0 0 0-.7.7V20H6a1 1 0 0 1-1-1v-7l-.8.7a1 1 0 0 1-1.4-1.5z"/></svg>Today</button>
     <button type="button" id="tab-shifts" role="tab" aria-controls="view" data-tab="shifts" aria-selected="false" tabindex="-1">
       <svg class="off-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
       <svg class="on-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="3" fill="currentColor"/><path d="M8 9h8M8 13h8M8 17h5" stroke="#000" stroke-width="1.8" stroke-linecap="round"/></svg>Shifts</button>
