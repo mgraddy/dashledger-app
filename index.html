@@ -315,6 +315,9 @@
   .back,.link{min-height:44px}
   @media(max-width:899px){
     .wrap{padding-top:calc(env(safe-area-inset-top,0px) + 12px)}
+    /* Apple's standalone status-bar blur can extend just below the reported safe area. */
+    html.home-screen .wrap{padding-top:calc(env(safe-area-inset-top,0px) + 24px)}
+    html.home-screen #ptr{top:calc(env(safe-area-inset-top,0px) + 31px)}
     body{padding-bottom:calc(94px + env(safe-area-inset-bottom))}
   }
   @media(max-width:360px){
@@ -429,6 +432,7 @@
   // Left over from a 12/4 test of the saved copy (the real cause was school Wi-Fi blocking Google): cleared on start.
   var NOSW = 'dashledger-no-saved-copy';
   var WHERE = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) ? 'home screen app' : 'browser';
+  if (WHERE === 'home screen app') document.documentElement.classList.add('home-screen');
   var LEGACY_API = 'https://script.google.com/macros/s/AKfycbwUYbfuqsGnx32SMckKSzPw0u6Hb2liIuN54RnPoFOWcxioCg4YlqqEJQZLiHwFe0dz/exec', API = '';
   var TITLES = { today: 'Today', shifts: 'Shifts', times: 'Best Times', proof: 'Experiment' };
   var hourly = true;
