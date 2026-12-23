@@ -424,11 +424,12 @@
 (function () {
   var stale = false, open = {}, D = null, tab = 'today', zoneSel = '', daySel = null, cellSel = null, token = '', liveTimer = null;
   var view = document.getElementById('view');
-  var CACHE = 'dashledger-app-v1', TOKEN_KEY = 'dashledger-token', NOTES = 'dashledger-problems';
+  var CACHE = 'tripsift-dashboard-cache-v2', CONNECTION = 'tripsift-dashboard-connection-v2', TOKEN_KEY = 'dashledger-token', NOTES = 'dashledger-problems';
+  var LEGACY_CACHE = 'dashledger-app-v1', connectionId = '', persisted = false;
   // Left over from a 12/4 test of the saved copy (the real cause was school Wi-Fi blocking Google): cleared on start.
   var NOSW = 'dashledger-no-saved-copy';
   var WHERE = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) ? 'home screen app' : 'browser';
-  var API = 'https://script.google.com/macros/s/AKfycbwUYbfuqsGnx32SMckKSzPw0u6Hb2liIuN54RnPoFOWcxioCg4YlqqEJQZLiHwFe0dz/exec';
+  var LEGACY_API = 'https://script.google.com/macros/s/AKfycbwUYbfuqsGnx32SMckKSzPw0u6Hb2liIuN54RnPoFOWcxioCg4YlqqEJQZLiHwFe0dz/exec', API = '';
   var TITLES = { today: 'Today', shifts: 'Shifts', times: 'Best Times', proof: 'Experiment' };
   var hourly = true;
   var KICKERS = { shifts: 'After costs', times: 'Online earnings', proof: '' };
@@ -559,7 +560,7 @@
     if (A.hours || A.deliveries) h += '<div class="sec">Completed shifts</div><div class="list all-time">' +
       li('Net per online hour', A.hours ? m2(A.rate) + '/hr' : 'No hours yet') + li('Net pay', m2(A.net)) + li('Gross pay', m2(A.gross)) + li('Gas and wear', m2(A.cost)) +
       li('Online', hm(A.hours)) + li('Deliveries', A.deliveries) + li('Offers taken', A.acceptPct == null ? 'None yet' : A.acceptPct + '% of ' + A.offers) + '</div>';
-    h += '<div style="text-align:center"><button type="button" class="link" id="change-token">Change dashboard token</button></div></aside></div>';
+    h += '<div style="text-align:center"><button type="button" class="link" id="change-token">Change dashboard connection</button></div></aside></div>';
     return h;
   }
   // Expandable: open[key] remembers which are open across refreshes.
@@ -1004,52 +1005,93 @@
       savedNotice(); render();
       return;
     }
-    view.innerHTML = '<div class="msg"><h2>' + esc(title) + '</h2><p>' + esc(text) + '</p><button type="button" class="btn" id="retry">Try again</button>' +
+    view.innerHTML = '<div class="msg"><h2>' + esc(title) + '</h2><p>' + esc(text) + '</p><button type="button" class="btn" id="retry">Try again</button><p><button type="button" class="link" id="change-token">Change dashboard connection</button></p>' +
       (detail ? '<p style="margin-top:22px;font-size:13px">Details: ' + esc(detail) + '</p>' : '') + '</div>';
     document.getElementById('updated').textContent = '';
   }
+  // Only deployed Google Apps Script web app URLs, never arbitrary script hosts, /dev or query parameters.
+  function validAPI(value) {
+    return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/.test(String(value || '').trim());
+  }
+  function connectionStillCurrent(id) {
+    if (!id || id !== connectionId) return false;
+    if (!persisted) return true;
+    try { var c = JSON.parse(localStorage.getItem(CONNECTION) || 'null'); return c && c.id === id && c.url === API && c.token === token; }
+    catch (e) { return false; }
+  }
+  function clearFragment() {
+    if (/(?:^|[#&])t=/.test(location.hash || '')) {
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    }
+  }
+  function clearConnection() {
+    connectionId = ''; token = ''; persisted = false; D = null; stale = false;
+    if (loading) { loading.dropped = true; if (loading.ctl) loading.ctl.abort(); loading = null; }
+    preferScript = false; lastFailed = false;
+    open = {}; zoneSel = ''; daySel = null; cellSel = null; sub = ''; paintedScreen = '';
+    document.getElementById('warn').hidden = true;
+    document.getElementById('when').textContent = '';
+    document.getElementById('refresh').classList.remove('busy');
+    [CONNECTION, CACHE, LEGACY_CACHE, TOKEN_KEY, NOTES].forEach(lsDel);
+    clearFragment();
+  }
+  function setConnection(url, t) {
+    if (!validAPI(url) || !t) return false;
+    clearConnection();
+    API = url.trim(); token = t.trim();
+    connectionId = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+    try { localStorage.setItem(CONNECTION, JSON.stringify({url: API, token: token, id: connectionId})); persisted = true; } catch (e) {}
+    return true;
+  }
   function askToken(wrong) {
-    D = null;
+    var oldURL = API;
+    clearConnection();
     document.getElementById('kicker').className = 'page-kicker';
     document.getElementById('kicker').textContent = '';
     document.getElementById('updated').textContent = '';
-    document.getElementById('title').textContent = wrong ? 'Try another token' : 'Welcome';
-    view.innerHTML = '<form class="tok" id="tok"><div class="card glass"><div class="sub">' + (wrong ? 'That token did not work. ' : '') +
-      'Use the read-only View token in your sheet’s Settings tab. It stays on this phone.</div></div>' +
-      '<label for="tok-in">Token</label><input id="tok-in" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required>' +
-      '<button class="btn" type="submit">Show my numbers</button></form>';
+    document.getElementById('title').textContent = wrong ? 'Check your connection' : 'Connect TripSift';
+    view.innerHTML = '<form class="tok" id="tok"><div class="card glass"><div class="sub">' + (wrong ? 'That token did not work for this sheet. ' : '') +
+      'Connect your own private sheet. Enter its deployed web app URL and the read-only View token from Settings. Never use your Shortcut write token.</div></div>' +
+      '<label for="api-in">Apps Script web app URL</label><input id="api-in" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" required>' +
+      '<label for="tok-in">View token</label><input id="tok-in" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required>' +
+      '<p id="connect-error" role="alert"></p><button class="btn" type="submit">Show my numbers</button></form>';
+    document.getElementById('api-in').value = validAPI(oldURL) ? oldURL : '';
     document.getElementById('tok').addEventListener('submit', function (e) {
       e.preventDefault();
-      setToken(document.getElementById('tok-in').value.trim());
-      load();
+      var url = document.getElementById('api-in').value.trim(), t = document.getElementById('tok-in').value.trim();
+      if (!validAPI(url) || !t) {
+        document.getElementById('connect-error').textContent = 'Use your deployed Google Apps Script URL ending in /exec and a nonempty View token.';
+        return;
+      }
+      setConnection(url, t); load();
     });
   }
-  function setToken(t) {
-    token = t;
-    try { localStorage.setItem(TOKEN_KEY, t); localStorage.removeItem(CACHE); } catch (e) {}
-  }
-  // Connection problems are noted on the phone and sent to the sheet's App Problems tab the next time it gets through.
-  function note(what) {
-    try { var L = JSON.parse(localStorage.getItem(NOTES) || '[]'); L.push({ at: Date.now(), app: WHERE, what: what }); localStorage.setItem(NOTES, JSON.stringify(L.slice(-15))); } catch (e) {}
-  }
-  function sendNotes() {
-    var L; try { L = JSON.parse(localStorage.getItem(NOTES) || '[]'); } catch (e) { return; }
-    if (!L.length || !token) return;
-    getJSON(API + '?action=appdiag&token=' + encodeURIComponent(token) + '&d=' + encodeURIComponent(JSON.stringify(L)), { ctl: null })
-      .then(function (r) { if (r.d.ok) try { localStorage.removeItem(NOTES); } catch (e) {} }, function () {});
-  }
+  // Diagnostics stay local. Read-only dashboard credentials should never be used for writes.
+  function note(what) {}
+  function sendNotes() {}
 
   // Load the data as a script: name({...}). Some iPhones' home screen apps refuse the normal request
   // to Google's script server but allow this, because pages load scripts from other sites all the time.
+  // JSONP fallback for iOS, in an opaque-origin sandbox. A tester's Apps Script must never
+  // execute in the dashboard's origin or read another driver's credentials/localStorage.
   function viaScript(url, ms) {
     return new Promise(function (resolve, reject) {
-      var name = 'dl_cb_' + Date.now().toString(36) + Math.floor(Math.random() * 1e6), tag = document.createElement('script'), over = false;
-      function end() { over = true; clearTimeout(timer); try { delete window[name]; } catch (e) { window[name] = undefined; } if (tag.parentNode) tag.parentNode.removeChild(tag); }
+      var name = 'dl_cb_' + Date.now().toString(36) + Math.floor(Math.random() * 1e6);
+      var frame = document.createElement('iframe'), over = false;
+      frame.hidden = true; frame.setAttribute('sandbox', 'allow-scripts');
+      frame.referrerPolicy = 'no-referrer';
+      function end() { over = true; clearTimeout(timer); window.removeEventListener('message', receive); if (frame.parentNode) frame.parentNode.removeChild(frame); }
+      function receive(e) {
+        if (over || e.source !== frame.contentWindow || !e.data || e.data.name !== name) return;
+        var valid = e.data.ok;
+        end(); if (valid) resolve(e.data.data); else reject(new Error('could not load'));
+      }
       var timer = setTimeout(function () { if (!over) { end(); reject(new Error('no answer in ' + Math.round(ms / 1000) + ' s')); } }, ms);
-      window[name] = function (d) { if (!over) { end(); resolve(d); } };
-      tag.onerror = function () { if (!over) { end(); reject(new Error('could not load')); } };
-      tag.src = url + '&callback=' + name;
-      document.head.appendChild(tag);
+      // Escape any '<' so the URL cannot terminate the inline script.
+      var src = JSON.stringify(url + '&callback=' + name).replace(/</g, '\\u003c'), cb = JSON.stringify(name);
+      frame.srcdoc = '<meta name="referrer" content="no-referrer"><script>var n=' + cb + ';window[n]=function(d){parent.postMessage({name:n,ok:true,data:d},"*")};var s=document.createElement("script");s.onerror=function(){parent.postMessage({name:n,ok:false},"*")};s.src=' + src + ';document.head.appendChild(s);<\/script>';
+      window.addEventListener('message', receive);
+      document.body.appendChild(frame);
     });
   }
   // The normal request first (8 s timeout); if it is refused or stalls, fall back to the script way and remember that for this session.
@@ -1061,7 +1103,7 @@
     var timer;
     return new Promise(function (resolve, reject) {
       timer = setTimeout(function () { if (me.ctl) me.ctl.abort(); reject(new Error('no answer in 8 s')); }, 8000);
-      fetch(url, me.ctl ? { signal: me.ctl.signal } : {})
+      fetch(url, { signal: me.ctl ? me.ctl.signal : undefined, credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' })
         .then(function (r) { return r.text().then(function (txt) { return { status: r.status, url: r.url, txt: txt }; }); })
         .then(resolve, reject);
     }).then(function (res) {
@@ -1072,9 +1114,9 @@
       }
     }, function (err) {
       clearTimeout(timer);
-      if (me.dropped) throw err;
+      if (me.dropped || !connectionStillCurrent(me.id)) throw err;
       var first = (err && err.name || 'Error') + ': ' + (err && err.message || '');
-      return viaScript(url, 30000).then(function (d) { preferScript = true; return { d: d, via: 'script, normal request said ' + first }; },
+      return viaScript(url, 30000).then(function (d) { if (connectionStillCurrent(me.id)) preferScript = true; return { d: d, via: 'script, normal request said ' + first }; },
         function (e2) { throw new Error('normal request: ' + first + '; script way: ' + e2.message); });
     });
   }
@@ -1084,33 +1126,35 @@
     attempt = attempt || 1;
     var btn = document.getElementById('refresh');
     if (window.PREVIEW_DATA) { show(window.PREVIEW_DATA, navigator.onLine === false); return; }
-    if (!token) { askToken(false); return; }
+    if (!token || !validAPI(API)) { askToken(false); return; }
+    if (!connectionStillCurrent(connectionId)) { location.reload(); return; }
     if (navigator.onLine === false) { fail('Offline', 'Reconnect to load your first saved dashboard.'); return; }
     if (loading) return;
-    var me = loading = { ctl: window.AbortController ? new AbortController() : null, t0: Date.now(), dropped: false };
+    var me = loading = { ctl: window.AbortController ? new AbortController() : null, t0: Date.now(), dropped: false, id: connectionId };
     btn.classList.add('busy'); document.getElementById('updated').textContent = 'Updating';
-    function done() { if (loading === me) loading = null; btn.classList.remove('busy'); ptrHide(); }
+    function done() { if (loading !== me || !connectionStillCurrent(me.id)) return false; loading = null; btn.classList.remove('busy'); ptrHide(); return true; }
     function secs() { return Math.round((Date.now() - me.t0) / 1000); }
     getJSON(API + '?action=app&token=' + encodeURIComponent(token) + '&_=' + Date.now(), me).then(function (res) {
-      done();
+      if (!done()) return;
       var d = res.d;
       if (!d.ok && d.error === 'token') { askToken(true); return; }
       if (!d.ok) { fail('Your sheet had a problem', 'It is noted in the Errors tab of your sheet.', d.error); return; }
-      try { localStorage.setItem(CACHE, JSON.stringify(d)); } catch (e) {}
+      if (persisted) lsSet(CACHE, JSON.stringify({id: me.id, data: d}));
       if (res.via !== 'normal' || attempt > 1 || secs() > 20) note('Got through the ' + res.via + ', try ' + attempt + ', ' + secs() + ' s; the sheet took ' + Math.round((d.ms || 0) / 1000) + ' s');
       lastFailed = false;
       sendNotes();
       document.getElementById('warn').hidden = true;
       show(d);
     }, function (err) {
-      done();
+      if (!done()) return;
       var what = (err && err.message) || String(err);
       note((me.dropped ? 'Dropped after the app came back: ' : '') + what + ', ' + secs() + ' s, try ' + attempt + (navigator.onLine === false ? ', phone says offline' : '') + ', ' + (document.visibilityState || ''));
       if (err && err.notData) { fail('Could not read your sheet', 'Your sheet sent something unexpected.', what); return; }
       // iOS drops requests when the app goes to the background: start again quietly, once.
-      if (me.dropped || attempt < 2) { setTimeout(function () { load(attempt + 1); }, me.dropped ? 0 : 2500); return; }
+      if (me.dropped || attempt < 2) { setTimeout(function () { if (connectionStillCurrent(me.id)) load(attempt + 1); }, me.dropped ? 0 : 2500); return; }
       var detail = what + ' after ' + secs() + ' s, try ' + attempt + ', ' + WHERE + (navigator.onLine === false ? ', phone says offline' : '');
       checks().then(function (c) {
+        if (!connectionStillCurrent(me.id)) return;
         note('Checks after failing: ' + c.text);
         // Other sites answer but Google does not: a network that blocks Google, like school or work Wi-Fi.
         if (c.r[2] !== 'ok' && c.r[1] !== 'ok' && (c.r[0] === 'ok' || c.r[3] === 'ok' || c.r[4] === 'ok')) {
@@ -1192,7 +1236,7 @@
   window.addEventListener('touchcancel', ptrEnd, { passive: true });
   view.addEventListener('click', function (e) {
     if (e.target.id === 'retry') { load(); return; }
-    if (e.target.id === 'change-token') { try { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(CACHE); } catch (x) {} token = ''; askToken(false); }
+    if (e.target.id === 'change-token') { askToken(false); }
   });
   function wake() {
     if (document.visibilityState !== 'visible') return;
@@ -1217,11 +1261,29 @@
   window.addEventListener('online', function () { if (token) load(); });
   lsDel(NOSW);
   registerSW();
-  // First visit: the link ends in #t=<token>. It stays in the link so Add to Home Screen keeps it.
-  var m = /(?:^|[#&])t=([^&]+)/.exec(location.hash || '');
-  try { token = m ? decodeURIComponent(m[1]) : (localStorage.getItem(TOKEN_KEY) || ''); } catch (e) { token = m ? decodeURIComponent(m[1]) : ''; }
-  if (m) { try { if (localStorage.getItem(TOKEN_KEY) !== token) setToken(token); } catch (e) {} }
-  try { var c = JSON.parse(localStorage.getItem(CACHE) || 'null'); if (token && c && c.ok) show(c, true); } catch (e) {}
+  // Old installs have a token only, and always used LEGACY_API. Never associate
+  // their untagged cached data with a new connection. New setups use a blank URL.
+  var saved = null;
+  try { saved = JSON.parse(lsGet(CONNECTION) || 'null'); } catch (e) {}
+  if (saved && validAPI(saved.url) && typeof saved.token === 'string' && saved.token && saved.id) {
+    API = saved.url; token = saved.token; connectionId = saved.id; persisted = true;
+  } else {
+    var legacyToken = lsGet(TOKEN_KEY) || '';
+    var m = /(?:^|[#&])t=([^&]+)/.exec(location.hash || '');
+    if (m) { try { legacyToken = decodeURIComponent(m[1]); } catch (e) {} }
+    if (legacyToken) setConnection(LEGACY_API, legacyToken);
+  }
+  clearFragment(); lsDel(TOKEN_KEY); lsDel(LEGACY_CACHE); lsDel(NOTES);
+  window.addEventListener('storage', function (e) {
+    if ((e.key === CONNECTION || e.key === null) && persisted && !connectionStillCurrent(connectionId)) {
+      // Don't let an old tab render or store a late response for a different connection.
+      D = null; view.textContent = ''; clearFragment(); location.reload();
+    }
+  });
+  try {
+    var c = JSON.parse(lsGet(CACHE) || 'null');
+    if (connectionStillCurrent(connectionId) && c && c.id === connectionId && c.data && c.data.ok) show(c.data, true);
+  } catch (e) {}
   load();
 })();
 </script>
